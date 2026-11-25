@@ -1,0 +1,4 @@
+/*
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors https://sabanacentrocomovamos.org https://www.sabanacentrocomovamos.org;
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff

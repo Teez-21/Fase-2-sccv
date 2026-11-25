@@ -1,0 +1,6 @@
+node_modules/
+dist/
+data/*.geojson
+src/data/*.json
+src/geo/*.json
+pnpm-lock.yaml

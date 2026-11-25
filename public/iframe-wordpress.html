@@ -1,0 +1,22 @@
+<!-- Pega este bloque en un bloque “HTML personalizado” de WordPress. Cambia la URL por la URL pública final. -->
+<iframe
+  id="mapa-disponibilidad-sabana-centro"
+  title="Seguimiento de los primeros dos años de los Planes de Desarrollo Municipales (2024-2027) - Región Sabana Centro"
+  src="https://TU-DOMINIO-ELEGIDO.example/"
+  loading="lazy"
+  style="display: block; width: 100%; min-height: 780px; height: 780px; border: 0"
+  allow="fullscreen"
+></iframe>
+<script>
+  ;(function () {
+    var iframe = document.getElementById('mapa-disponibilidad-sabana-centro')
+    if (!iframe) return
+    var trustedOrigin = 'https://TU-DOMINIO-ELEGIDO.example'
+    window.addEventListener('message', function (event) {
+      if (event.origin !== trustedOrigin || event.source !== iframe.contentWindow) return
+      if (!event.data || event.data.type !== 'sabana-centro-height') return
+      var height = Number(event.data.height)
+      if (Number.isFinite(height) && height >= 420 && height <= 100000) iframe.style.height = Math.ceil(height) + 'px'
+    })
+  })()
+</script>

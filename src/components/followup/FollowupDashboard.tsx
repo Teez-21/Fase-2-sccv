@@ -1,0 +1,212 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import availabilityData from '../../data/disponibilidad.json'
+import followupDataUrl from '../../data/seguimiento.json?url'
+import { filterFollowupRecords } from '../../lib/followup-metrics'
+import type { FollowupBundle } from '../../lib/followup-types'
+import type { DataBundle } from '../../lib/types'
+import { readFollowupRoute, writeFollowupRoute, type FollowupRoute } from '../../lib/followup-url'
+import { MunicipalityCards } from './MunicipalityCards'
+import { MunicipalityPlanCard } from './MunicipalityPlanCard'
+import { MunicipalityPlanDetail } from './MunicipalityPlanDetail'
+import { NeutralMunicipalityMap } from './NeutralMunicipalityMap'
+import { RegionalIndicators } from './RegionalIndicators'
+
+const municipalityBundle = availabilityData as DataBundle
+const municipalities = municipalityBundle.municipios
+
+function validRoute(route: FollowupRoute): FollowupRoute {
+  const exists = route.municipalityId && municipalities.some((item) => item.id === route.municipalityId)
+  return {
+    municipalityId: exists ? route.municipalityId : null,
+    view: exists && route.view === 'detail' ? 'detail' : 'map',
+  }
+}
+
+export function FollowupDashboard() {
+  const [route, setRoute] = useState<FollowupRoute>(() => validRoute(readFollowupRoute()))
+  const [bundle, setBundle] = useState<FollowupBundle | null>(null)
+  const [loadError, setLoadError] = useState(false)
+  const [loadAttempt, setLoadAttempt] = useState(0)
+  const previousRoute = useRef<FollowupRoute | null>(null)
+  const municipality = municipalities.find((item) => item.id === route.municipalityId) ?? null
+  const metricRecords = useMemo(
+    () =>
+      bundle
+        ? route.municipalityId
+          ? filterFollowupRecords(bundle.records, { municipalityId: route.municipalityId })
+          : bundle.records
+        : [],
+    [bundle, route.municipalityId],
+  )
+  const scopeLabel = municipality ? `Indicadores de ${municipality.nombre}` : 'Indicadores regionales · 11 municipios'
+  const recordsForMunicipality = useMemo(
+    () => (bundle && route.municipalityId ? filterFollowupRecords(bundle.records, { municipalityId: route.municipalityId }) : []),
+    [bundle, route.municipalityId],
+  )
+
+  function navigate(next: FollowupRoute, historyMode: 'push' | 'replace' = 'replace') {
+    const safeRoute = validRoute(next)
+    setRoute(safeRoute)
+    writeFollowupRoute(safeRoute, historyMode)
+  }
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoadError(false)
+    fetch(followupDataUrl, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('No fue posible leer los datos')
+        return (await response.json()) as FollowupBundle
+      })
+      .then((data) => setBundle(data))
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name !== 'AbortError') setLoadError(true)
+      })
+    return () => controller.abort()
+  }, [loadAttempt])
+
+  useEffect(() => {
+    const syncFromUrl = () => setRoute(validRoute(readFollowupRoute()))
+    window.addEventListener('popstate', syncFromUrl)
+    return () => window.removeEventListener('popstate', syncFromUrl)
+  }, [])
+
+  useEffect(() => {
+    if (!bundle) return
+    const previous = previousRoute.current
+    const changed = !previous || previous.view !== route.view || previous.municipalityId !== route.municipalityId
+    previousRoute.current = route
+    if (!changed || (!previous && route.view === 'map')) return
+    const targetId = route.view === 'detail' ? 'followup-detail' : 'followup-map-section'
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timer = window.setTimeout(
+      () => document.getElementById(targetId)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' }),
+      60,
+    )
+    return () => window.clearTimeout(timer)
+  }, [bundle, route])
+
+  return (
+    <section className="followup-dashboard" aria-labelledby="followup-title">
+      <div className="followup-hero-shell">
+        <div className="followup-hero page-width">
+          <span className="followup-eyebrow">Sabana Centro Cómo Vamos · Observatorio de desarrollo municipal</span>
+          <h1 id="followup-title">
+            Seguimiento de los primeros dos años de los Planes de Desarrollo Municipales (2024-2027) - Región Sabana Centro
+          </h1>
+          <p className="followup-hero__description">
+            Aplicativo para visualizar los avances materiales y presupuestales de los municipios de Sabana Centro durante 2024 y 2025, en el
+            marco de sus Planes de Desarrollo Municipales 2024–2027.
+          </p>
+          <p className="followup-hero__note">
+            Los planes de desarrollo municipales se aprueban durante el primer semestre del año en que los alcaldes inician su mandato. Por
+            esta razón, algunos municipios no programaron avances para 2024.
+          </p>
+          <div className="followup-fronts-note">
+            <span className="followup-fronts-note__number" aria-hidden="true">
+              5
+            </span>
+            <p>
+              Las metas se clasificaron en cinco frentes temáticos: Seguridad y Convivencia Ciudadana, Políticas Sociales, Desarrollo
+              Económico y Empleo, Movilidad y Seguridad Vial, y Servicios Públicos y Vivienda. Esta revisión presenta únicamente los tres
+              primeros, priorizados por la ciudadanía según la Encuesta de Percepción Ciudadana de Sabana Centro Cómo Vamos.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="followup-explorer-shell">
+        <section className="followup-explorer page-width" aria-labelledby="followup-region-title">
+          <header className="followup-section-heading">
+            <div>
+              <span className="followup-eyebrow">Avance regional</span>
+              <h2 id="followup-region-title">Avance de los Planes de Desarrollo de la región</h2>
+            </div>
+            <p>
+              Explora 11 municipios y compara los avances materiales y presupuestales de 2024 y 2025. Las celdas sin dato no se interpretan
+              como cero.
+            </p>
+          </header>
+
+          {bundle ? (
+            <>
+              <RegionalIndicators records={metricRecords} scopeLabel={scopeLabel} />
+              {route.view === 'detail' && municipality ? (
+                <MunicipalityPlanDetail
+                  municipality={municipality}
+                  records={recordsForMunicipality}
+                  cutoffDate={bundle.cutoffDate}
+                  onBack={() => navigate({ municipalityId: route.municipalityId, view: 'map' }, 'push')}
+                />
+              ) : (
+                <section id="followup-map-section" className="followup-map-section" aria-labelledby="followup-map-title">
+                  <div className="followup-map-section__heading">
+                    <div>
+                      <span className="followup-eyebrow">Exploración municipal</span>
+                      <h3 id="followup-map-title">Selecciona un municipio</h3>
+                    </div>
+                    <p>El color del mapa solo señala la selección; no representa el nivel de avance.</p>
+                  </div>
+                  <div className="followup-map-layout" id="followup-map">
+                    <NeutralMunicipalityMap
+                      municipalities={municipalities}
+                      selectedId={route.municipalityId}
+                      onSelect={(id) => navigate({ municipalityId: id, view: 'map' })}
+                    />
+                    <MunicipalityPlanCard
+                      municipality={municipality}
+                      onViewDetails={() => navigate({ municipalityId: route.municipalityId, view: 'detail' }, 'push')}
+                    />
+                  </div>
+                  <div className="followup-card-heading">
+                    <div>
+                      <span className="followup-eyebrow">Acceso directo</span>
+                      <h3>Elige una tarjeta municipal</h3>
+                    </div>
+                    <button
+                      type="button"
+                      className="followup-secondary-button"
+                      onClick={() => navigate({ municipalityId: null, view: 'map' }, 'replace')}
+                      disabled={!route.municipalityId}
+                    >
+                      Ver resumen regional
+                    </button>
+                  </div>
+                  <MunicipalityCards
+                    municipalities={municipalities}
+                    selectedId={route.municipalityId}
+                    onSelect={(id) => navigate({ municipalityId: id, view: 'map' })}
+                  />
+                </section>
+              )}
+              <div className="followup-source-note">
+                <span>
+                  Fuente: hoja “Consolidado ” del archivo de seguimiento · Corte: {bundle.cutoffDate ?? 'Sin dato'} ·{' '}
+                  {bundle.records.length.toLocaleString('es-CO')} metas incluidas
+                </span>
+                <span>Los errores #N/A y #VALUE! se conservan como “Sin dato” hasta que se corrija la fuente; no se usan como cero.</span>
+              </div>
+            </>
+          ) : (
+            <div className="followup-data-loading" role={loadError ? 'alert' : 'status'} aria-live="polite">
+              {loadError ? (
+                <>
+                  <strong>No se pudieron cargar los datos de seguimiento.</strong>
+                  <span>Intenta de nuevo; el módulo documental permanece disponible debajo.</span>
+                  <button type="button" className="followup-secondary-button" onClick={() => setLoadAttempt((attempt) => attempt + 1)}>
+                    Reintentar carga
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span className="followup-data-loading__pulse" aria-hidden="true" />
+                  <strong>Cargando los datos de seguimiento…</strong>
+                </>
+              )}
+            </div>
+          )}
+        </section>
+      </div>
+    </section>
+  )
+}

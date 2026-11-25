@@ -1,0 +1,46 @@
+{
+  "name": "sabana-mapa",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@11.25.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "pnpm data:build && tsc -b && vite build",
+    "data:build": "tsx scripts/build-data.ts",
+    "data:check": "tsx scripts/build-data.ts --check",
+    "data:followup": "tsx scripts/build-followup-data.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "audit": "pnpm audit --prod",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "d3-geo": "3.1.1",
+    "d3-scale": "4.0.2",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.22.0",
+    "@types/d3-geo": "3.1.0",
+    "@types/d3-scale": "4.0.8",
+    "@types/geojson": "7946.0.16",
+    "@types/node": "22.13.10",
+    "@types/react": "19.0.10",
+    "@types/react-dom": "19.0.4",
+    "@vitejs/plugin-react": "4.4.1",
+    "eslint": "9.22.0",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "prettier": "3.5.3",
+    "tsx": "4.19.3",
+    "typescript-eslint": "8.26.0",
+    "typescript": "5.8.2",
+    "vite": "6.2.0",
+    "vitest": "3.0.8",
+    "xlsx": "0.18.5"
+  }
+}

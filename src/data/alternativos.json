@@ -1,0 +1,20 @@
+[
+  {
+    "municipalityId": "25126",
+    "tipoDocumentoKey": "ejecucion_presupuestal",
+    "anio": 2024,
+    "descripcion": "Estados financieros anuales"
+  },
+  {
+    "municipalityId": "25126",
+    "tipoDocumentoKey": "ejecucion_presupuestal",
+    "anio": 2025,
+    "descripcion": "Estados financieros anuales"
+  },
+  {
+    "municipalityId": "25295",
+    "tipoDocumentoKey": "informe_gestion",
+    "anio": 2025,
+    "descripcion": "Otro informe sobre las decisiones y el manejo de los recursos"
+  }
+]

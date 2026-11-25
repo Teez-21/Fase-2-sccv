@@ -1,0 +1,625 @@
+{
+  "version": 1,
+  "fechaCorte": "21 de octubre de 2026",
+  "municipios": [
+    {
+      "id": "25175",
+      "nombre": "Chía",
+      "grupo": 1,
+      "categoria": 1,
+      "records": [
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2025,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2025,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2025,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2025,
+          "estado": 1
+        }
+      ]
+    },
+    {
+      "id": "25126",
+      "nombre": "Cajicá",
+      "grupo": 1,
+      "categoria": 2,
+      "records": [
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2025,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2025,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2024,
+          "estado": 2,
+          "descripcionAlternativa": "Estados financieros anuales"
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2025,
+          "estado": 2,
+          "descripcionAlternativa": "Estados financieros anuales"
+        }
+      ]
+    },
+    {
+      "id": "25899",
+      "nombre": "Zipaquirá",
+      "grupo": 1,
+      "categoria": 2,
+      "records": [
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2025,
+          "estado": 1
+        }
+      ]
+    },
+    {
+      "id": "25200",
+      "nombre": "Cogua",
+      "grupo": 2,
+      "categoria": 5,
+      "records": [
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2025,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2025,
+          "estado": 1
+        }
+      ]
+    },
+    {
+      "id": "25817",
+      "nombre": "Tocancipá",
+      "grupo": 1,
+      "categoria": 2,
+      "records": [
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2025,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2025,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2025,
+          "estado": 0
+        }
+      ]
+    },
+    {
+      "id": "25295",
+      "nombre": "Gachancipá",
+      "grupo": 2,
+      "categoria": 5,
+      "records": [
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2025,
+          "estado": 2,
+          "descripcionAlternativa": "Otro informe sobre las decisiones y el manejo de los recursos"
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2025,
+          "estado": 1
+        }
+      ]
+    },
+    {
+      "id": "25486",
+      "nombre": "Nemocón",
+      "grupo": 2,
+      "categoria": 6,
+      "records": [
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2025,
+          "estado": 0
+        }
+      ]
+    },
+    {
+      "id": "25758",
+      "nombre": "Sopó",
+      "grupo": 1,
+      "categoria": 3,
+      "records": [
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2025,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2025,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2025,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2025,
+          "estado": 1
+        }
+      ]
+    },
+    {
+      "id": "25214",
+      "nombre": "Cota",
+      "grupo": 1,
+      "categoria": 2,
+      "records": [
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2025,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2025,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2025,
+          "estado": 1
+        }
+      ]
+    },
+    {
+      "id": "25785",
+      "nombre": "Tabio",
+      "grupo": 2,
+      "categoria": 6,
+      "records": [
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2024,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2025,
+          "estado": 0
+        }
+      ]
+    },
+    {
+      "id": "25799",
+      "nombre": "Tenjo",
+      "grupo": 1,
+      "categoria": 3,
+      "records": [
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción ejecutado",
+          "tipoDocumentoKey": "plan_ejecutado",
+          "anio": 2025,
+          "estado": 0
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Plan de acción programado",
+          "tipoDocumentoKey": "plan_programado",
+          "anio": 2025,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Informe de gestión",
+          "tipoDocumentoKey": "informe_gestion",
+          "anio": 2025,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2024,
+          "estado": 1
+        },
+        {
+          "tipoDocumento": "Ejecución presupuestal",
+          "tipoDocumentoKey": "ejecucion_presupuestal",
+          "anio": 2025,
+          "estado": 1
+        }
+      ]
+    }
+  ]
+}
