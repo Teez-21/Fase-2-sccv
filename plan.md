@@ -193,3 +193,5 @@ src/styles/followup.css
 ```
 
 Los nombres son una propuesta de organización; se pueden ajustar a las convenciones reales del repo sin alterar las decisiones de datos ni la experiencia aprobada.
+
+- **Animación:** se eliminó el mapa mundial por decisión visual posterior. Las transiciones restantes serán cortas y funcionales; `prefers-reduced-motion` desactivará los efectos no esenciales. La introducción de «Mapa de Disponibilidad de la información» usa fondo crema liso, sin fotografía ni desvanecimiento ligado al scroll.

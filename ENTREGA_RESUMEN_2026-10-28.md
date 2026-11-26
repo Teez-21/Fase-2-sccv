@@ -1,5 +1,7 @@
 # Entrega del proyecto — Mapa de disponibilidad de la información
 
+> **Nota de vigencia (26 de noviembre de 2026):** por solicitud del usuario se retiraron del código final el fondo fotográfico de esta sección, su desvanecimiento al desplazarse y los archivos de imagen asociados. La introducción actual conserva un fondo crema liso. Las secciones siguientes describen la entrega histórica del 28 de octubre de 2026.
+
 **Proyecto:** Mapa de disponibilidad de la información — Sabana Centro<br>
 **Fecha de entrega:** 28 de octubre de 2026<br>
 **Tipo:** Aplicación web estática en React, TypeScript y Vite para publicación independiente o inserción mediante iframe en WordPress.

@@ -170,39 +170,9 @@ button {
   padding: 0 0 90px;
 }
 .hero__intro {
-  --intro-fade-progress: 0;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   background: #f4efe5;
-}
-.hero__intro::before,
-.hero__intro::after {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  content: '';
-}
-.hero__intro::before {
-  z-index: -2;
-  background-image:
-    linear-gradient(to bottom, rgba(244, 239, 229, 0.78) 0%, rgba(244, 239, 229, 0.68) 42%, rgba(244, 239, 229, 0.84) 76%, #f4efe5 100%),
-    url('/sabana-paisaje.jpg');
-  background-position:
-    center,
-    center 64%;
-  background-size: cover, cover;
-  opacity: calc(1 - var(--intro-fade-progress));
-  transform: scale(1.015);
-}
-.hero__intro::after {
-  z-index: -1;
-  background: #f4efe5;
-  opacity: var(--intro-fade-progress);
 }
 .hero__content {
-  position: relative;
-  z-index: 1;
   padding: clamp(70px, 10vw, 145px) 0 64px;
 }
 .hero__stats {

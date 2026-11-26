@@ -112,7 +112,6 @@ export function App() {
   const [filters, setFilters] = useState<FilterState>(() => readFilters())
   const [selectedId, setSelectedId] = useState<string | null>(() => selectedMunicipalityFromUrl())
   const [view, setView] = useState<View>('map')
-  const heroIntroRef = useRef<HTMLDivElement>(null)
   const visibleMunicipalities = useMemo(() => bundle.municipios.filter((item) => municipalityMatches(item, filters)), [filters])
   const planSummary = useMemo(
     () =>
@@ -209,27 +208,6 @@ export function App() {
     return () => window.clearTimeout(timer)
   }, [])
 
-  useEffect(() => {
-    const intro = heroIntroRef.current
-    if (!intro) return
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const updateFade = () => {
-      const progress = reducedMotion
-        ? 0
-        : Math.min(Math.max(-intro.getBoundingClientRect().top / Math.max(intro.offsetHeight * 0.72, 1), 0), 1)
-      intro.style.setProperty('--intro-fade-progress', String(progress))
-    }
-
-    updateFade()
-    window.addEventListener('scroll', updateFade, { passive: true })
-    window.addEventListener('resize', updateFade)
-    return () => {
-      window.removeEventListener('scroll', updateFade)
-      window.removeEventListener('resize', updateFade)
-    }
-  }, [])
-
   return (
     <>
       <LoadingMap visible={isLoading} />
@@ -237,7 +215,7 @@ export function App() {
         <FollowupDashboard />
         <div className="section-shell section-shell--cream">
           <section className="hero">
-            <div ref={heroIntroRef} className="hero__intro">
+            <div className="hero__intro">
               <div className="hero__content page-width">
                 <h1>
                   Mapa de disponibilidad <em>de la información</em>
