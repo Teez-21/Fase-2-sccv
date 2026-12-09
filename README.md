@@ -137,6 +137,12 @@ pnpm audit
 
 El servidor local escucha en el puerto 3000. La vista de preview de WebDev queda disponible cuando el servidor esté ejecutándose. `vite.config.ts` permite los dominios de forwarding `.us4.manus.computer` y `.us5.manus.computer`, porque el preview puede recibirse desde cualquiera de esas terminaciones y Vite bloquea por defecto los hosts externos. Esta excepción se limita al servidor de desarrollo y no cambia los orígenes permitidos para el iframe de producción.
 
+### Publicación en GitHub Pages
+
+El workflow `.github/workflows/deploy-pages.yml` compila la aplicación con GitHub Actions y publica `dist` en GitHub Pages cada vez que cambia `main`. En producción, Vite usa la base `/Fase-2-sccv/`, mientras que el preview local conserva `/`. La URL esperada es `https://teez-21.github.io/Fase-2-sccv/`.
+
+Para activar el sitio, en GitHub abre **Settings → Pages**, selecciona **GitHub Actions** como fuente de publicación y ejecuta el workflow `Deploy to GitHub Pages`. El repositorio actual es privado; la disponibilidad pública de Pages depende del plan y de la configuración de visibilidad de la cuenta. No se crea un repositorio adicional.
+
 ## Iframe de WordPress
 
 El archivo `public/iframe-wordpress.html` contiene el fragmento listo para copiar en un bloque **HTML personalizado**. Antes de pegarlo, reemplaza `https://TU-DOMINIO-ELEGIDO.example/` por la URL pública final de la aplicación y el mismo origen en `trustedOrigin`. El listener acepta únicamente mensajes del origen de la app, comprueba que provengan del iframe y acepta alturas entre 420 y 100.000 px; este rango permite que quepan los detalles municipales extensos sin descartar el autoajuste.
