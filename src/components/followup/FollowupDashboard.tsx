@@ -8,6 +8,7 @@ import { readFollowupRoute, writeFollowupRoute, type FollowupRoute } from '../..
 import { MunicipalityCards } from './MunicipalityCards'
 import { MunicipalityPlanCard } from './MunicipalityPlanCard'
 import { MunicipalityPlanDetail } from './MunicipalityPlanDetail'
+import { LoadingMap } from '../LoadingMap'
 import { NeutralMunicipalityMap } from './NeutralMunicipalityMap'
 import { RegionalIndicators } from './RegionalIndicators'
 
@@ -156,10 +157,7 @@ export function FollowupDashboard() {
                   onBack={() => navigate({ municipalityId: route.municipalityId, view: 'map' }, 'push')}
                 />
               ) : detailLoading ? (
-                <div className="followup-data-loading" role="status" aria-live="polite">
-                  <span className="followup-data-loading__pulse" aria-hidden="true" />
-                  <strong>Cargando los datos del municipio…</strong>
-                </div>
+                <LoadingMap visible />
               ) : (
                 <section id="followup-map-section" className="followup-map-section" aria-labelledby="followup-map-title">
                   <div className="followup-map-section__heading">
