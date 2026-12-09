@@ -3,6 +3,7 @@ import followupData from '../src/data/seguimiento.json'
 import {
   calculateBudgetMetaPercent,
   calculateCumulativePercent,
+  calculateMunicipalitySummary,
   calculateRegionalBudget,
   calculateRegionalMaterial,
   completionState,
@@ -31,6 +32,7 @@ function record(
   const emptyAnnual = {
     materialProgrammed: cell(null),
     materialActual: cell(null),
+    materialRateSource: cell(null),
     budgetProgrammed: cell(null),
     budgetExecuted: cell(null),
     budgetRateSource: cell(null),
@@ -48,6 +50,7 @@ function record(
     baseline: cell(null),
     fourYearTarget: cell(10),
     cumulativeProgress: cell(null),
+    materialAverageRateSource: cell(null),
     years: {
       '2024': {
         ...emptyAnnual,
@@ -140,8 +143,36 @@ describe('detalle individual y valores ausentes', () => {
     expect(bundle.quality.excludedRow3160).toBe(1)
     expect(bundle.quality.includedRows).toBe(bundle.records.length)
     expect(bundle.records.some((item) => item.excelRow === 3160)).toBe(false)
+    expect(new Set(bundle.records.map((item) => item.municipalityName))).toEqual(
+      new Set(['Nemocón', 'Tocancipá', 'Gachancipá', 'Cajicá', 'Tenjo', 'Sopó', 'Cota']),
+    )
+    expect(bundle.quality.excludedOtherMunicipality).toBeGreaterThan(0)
     expect(new Set(bundle.records.map((item) => item.front))).toEqual(
       new Set(['Seguridad y Convivencia Ciudadana', 'Políticas Sociales', 'Desarrollo Económico y Empleo']),
     )
+  })
+
+  it('promedia las columnas fuente de porcentaje y convierte DIV/0 en cero', () => {
+    const bundle = followupData as FollowupBundle
+    const annualValues = bundle.records
+      .map((item) => item.years['2024'].materialRateSource.value)
+      .filter((value): value is number => value !== null)
+    const averageValues = bundle.records
+      .map((item) => item.materialAverageRateSource.value)
+      .filter((value): value is number => value !== null)
+    expect(annualValues.length).toBe(1817)
+    expect(annualValues.some((value) => value === 0)).toBe(true)
+    expect(annualValues.reduce((sum, value) => sum + value, 0) / annualValues.length).toBeCloseTo(104.83696, 4)
+    expect(averageValues.reduce((sum, value) => sum + value, 0) / averageValues.length).toBeCloseTo(91.15351, 4)
+  })
+
+  it('resume un municipio con metas, frentes y estados anuales', () => {
+    const summary = calculateMunicipalitySummary([record('a', 10, 0, 100, 0), record('b', 0, 0, 0, 0)])
+    expect(summary.totalMetas).toBe(2)
+    expect(summary.notProgrammed['2024']).toBe(1)
+    expect(summary.withoutProgress['2024']).toBe(2)
+    expect(summary.withoutBudgetExecution).toBe(1)
+    expect(summary.withoutBudgetAllocation).toBe(1)
+    expect(summary.frontDistribution[0]).toMatchObject({ front: 'Políticas Sociales', count: 2, share: 1 })
   })
 })

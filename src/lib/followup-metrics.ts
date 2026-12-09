@@ -16,6 +16,16 @@ export interface BudgetMetric extends RegionalMetric {
   programmedTotal: number
 }
 
+export interface MunicipalitySummary {
+  totalMetas: number
+  averageProgress: number | null
+  notProgrammed: Record<FollowupYear, number>
+  withoutProgress: Record<FollowupYear, number>
+  withoutBudgetExecution: number
+  withoutBudgetAllocation: number
+  frontDistribution: Array<{ front: StudyFront; count: number; share: number }>
+}
+
 export interface RecordFilters {
   municipalityId?: string | null
   front?: StudyFront | 'all'
@@ -37,6 +47,56 @@ export function filterFollowupRecords(records: FollowupRecord[], filters: Record
   })
 }
 
+export function calculateMunicipalitySummary(records: FollowupRecord[]): MunicipalitySummary {
+  const notProgrammed: Record<FollowupYear, number> = { '2024': 0, '2025': 0 }
+  const withoutProgress: Record<FollowupYear, number> = { '2024': 0, '2025': 0 }
+  const frontCounts = new Map<StudyFront, number>()
+  let withoutBudgetExecution = 0
+  let withoutBudgetAllocation = 0
+  let progressTotal = 0
+  let progressCount = 0
+
+  for (const record of records) {
+    frontCounts.set(record.front, (frontCounts.get(record.front) ?? 0) + 1)
+    if (isNumber(record.materialAverageRateSource)) {
+      progressTotal += record.materialAverageRateSource.value
+      progressCount += 1
+    }
+    for (const year of ['2024', '2025'] as FollowupYear[]) {
+      const annual = record.years[year]
+      if (!isNumber(annual.materialProgrammed) || annual.materialProgrammed.value === 0) notProgrammed[year] += 1
+      if (isNumber(annual.materialActual) && annual.materialActual.value === 0) withoutProgress[year] += 1
+    }
+    let recordWithoutBudgetExecution = false
+    let recordWithoutBudgetAllocation = false
+    for (const year of ['2024', '2025'] as FollowupYear[]) {
+      const annual = record.years[year]
+      if (
+        isNumber(annual.budgetProgrammed) &&
+        annual.budgetProgrammed.value > 0 &&
+        isNumber(annual.budgetExecuted) &&
+        annual.budgetExecuted.value === 0
+      ) {
+        recordWithoutBudgetExecution = true
+      }
+      if (isNumber(annual.budgetProgrammed) && annual.budgetProgrammed.value === 0) recordWithoutBudgetAllocation = true
+    }
+    if (recordWithoutBudgetExecution) withoutBudgetExecution += 1
+    if (recordWithoutBudgetAllocation) withoutBudgetAllocation += 1
+  }
+
+  const totalMetas = records.length
+  return {
+    totalMetas,
+    averageProgress: progressCount ? progressTotal / progressCount : null,
+    notProgrammed,
+    withoutProgress,
+    withoutBudgetExecution,
+    withoutBudgetAllocation,
+    frontDistribution: Array.from(frontCounts, ([front, count]) => ({ front, count, share: totalMetas ? count / totalMetas : 0 })),
+  }
+}
+
 export function calculateRegionalMaterial(
   records: FollowupRecord[],
   year: FollowupYear,
@@ -56,7 +116,17 @@ export function calculateRegionalMaterial(
   let totalPercentage = 0
 
   for (const record of scoped) {
-    const { materialProgrammed: planned, materialActual: actual } = record.years[year]
+    const { materialProgrammed: planned, materialActual: actual, materialRateSource } = record.years[year]
+    if (materialRateSource && materialRateSource.state !== 'blank') {
+      if (!isNumber(planned)) result.missingProgramCount += 1
+      else if (planned.value === 0) result.notProgrammedCount += 1
+      else if (planned.value < 0) result.invalidProgramCount += 1
+      if (isNumber(materialRateSource) && materialRateSource.value >= 0) {
+        totalPercentage += materialRateSource.value
+        result.includedCount += 1
+      }
+      continue
+    }
     if (!isNumber(planned)) {
       result.missingProgramCount += 1
       continue

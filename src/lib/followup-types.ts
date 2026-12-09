@@ -5,16 +5,20 @@ export type FollowupYear = '2024' | '2025'
 export type CellError = '#N/A' | '#DIV/0!' | '#VALUE!'
 export type CellState = 'value' | 'blank' | 'not-programmed' | 'error' | 'text'
 
+export const FOLLOWUP_MUNICIPALITY_IDS = new Set(['25486', '25817', '25295', '25126', '25799', '25758', '25214'])
+
 export interface DataCell {
   value: number | null
   state: CellState
   raw?: string
   error?: CellError
+  assumedZero?: boolean
 }
 
 export interface AnnualFollowup {
   materialProgrammed: DataCell
   materialActual: DataCell
+  materialRateSource: DataCell
   budgetProgrammed: DataCell
   budgetExecuted: DataCell
   budgetRateSource: DataCell
@@ -33,6 +37,7 @@ export interface FollowupRecord {
   baseline: DataCell
   fourYearTarget: DataCell
   cumulativeProgress: DataCell
+  materialAverageRateSource: DataCell
   years: Record<FollowupYear, AnnualFollowup>
 }
 
@@ -41,6 +46,7 @@ export interface FollowupQuality {
   sourceRows: number
   includedRows: number
   excludedUnknownMunicipality: number
+  excludedOtherMunicipality: number
   excludedRow3160: number
   sourceClassificationDifferences: {
     category: number
@@ -51,6 +57,7 @@ export interface FollowupQuality {
     div0: number
     value: number
   }
+  allFrontCounts: Record<string, Record<string, number>>
 }
 
 export interface FollowupBundle {

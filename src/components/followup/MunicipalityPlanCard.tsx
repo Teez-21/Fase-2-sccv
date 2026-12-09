@@ -2,10 +2,11 @@ import type { MunicipalityData } from '../../lib/types'
 
 type Props = {
   municipality: MunicipalityData | null
+  hasData: boolean
   onViewDetails: () => void
 }
 
-export function MunicipalityPlanCard({ municipality, onViewDetails }: Props) {
+export function MunicipalityPlanCard({ municipality, hasData, onViewDetails }: Props) {
   return (
     <aside className="followup-plan-card" aria-live="polite" aria-label="Tarjeta del municipio seleccionado">
       <span className="followup-eyebrow">{municipality ? 'Municipio seleccionado' : 'Explora el territorio'}</span>
@@ -32,7 +33,8 @@ export function MunicipalityPlanCard({ municipality, onViewDetails }: Props) {
           <strong>{municipality ? municipality.grupo : '—'}</strong>
         </div>
       </div>
-      <button type="button" className="followup-primary-button" onClick={onViewDetails} disabled={!municipality}>
+      {municipality && !hasData && <p className="followup-empty">Los datos aún no están disponibles.</p>}
+      <button type="button" className="followup-primary-button" onClick={onViewDetails} disabled={!municipality || !hasData}>
         Ver avance del plan de desarrollo
       </button>
       <p className="followup-plan-card__source">Categoría y grupo tomados del mismo registro municipal del mapa de disponibilidad.</p>

@@ -27,6 +27,7 @@ export function FollowupDashboard() {
   const [bundle, setBundle] = useState<FollowupBundle | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [loadAttempt, setLoadAttempt] = useState(0)
+  const [detailLoading, setDetailLoading] = useState(false)
   const previousRoute = useRef<FollowupRoute | null>(null)
   const municipality = municipalities.find((item) => item.id === route.municipalityId) ?? null
   const metricRecords = useMemo(
@@ -38,7 +39,8 @@ export function FollowupDashboard() {
         : [],
     [bundle, route.municipalityId],
   )
-  const scopeLabel = municipality ? `Indicadores de ${municipality.nombre}` : 'Indicadores regionales · 11 municipios'
+  const scopeLabel = municipality ? `Indicadores de ${municipality.nombre}` : 'Indicadores regionales · 7 municipios'
+  const hasMunicipalityData = !route.municipalityId || metricRecords.length > 0
   const recordsForMunicipality = useMemo(
     () => (bundle && route.municipalityId ? filterFollowupRecords(bundle.records, { municipalityId: route.municipalityId }) : []),
     [bundle, route.municipalityId],
@@ -48,6 +50,14 @@ export function FollowupDashboard() {
     const safeRoute = validRoute(next)
     setRoute(safeRoute)
     writeFollowupRoute(safeRoute, historyMode)
+  }
+
+  function openMunicipalityDetail() {
+    setDetailLoading(true)
+    window.setTimeout(() => {
+      setDetailLoading(false)
+      navigate({ municipalityId: route.municipalityId, view: 'detail' }, 'push')
+    }, 1000)
   }
 
   useEffect(() => {
@@ -123,21 +133,33 @@ export function FollowupDashboard() {
               <h2 id="followup-region-title">Avance de los Planes de Desarrollo de la región</h2>
             </div>
             <p>
-              Explora 11 municipios y compara los avances materiales y presupuestales de 2024 y 2025. Las celdas sin dato no se interpretan
-              como cero.
+              Explora los 11 municipios y compara los avances materiales y presupuestales disponibles de 2024 y 2025. Una ejecución sin
+              reporte se muestra como 0; los municipios pendientes muestran “Los datos aún no están disponibles”.
             </p>
           </header>
 
           {bundle ? (
             <>
-              <RegionalIndicators records={metricRecords} scopeLabel={scopeLabel} />
+              {hasMunicipalityData ? (
+                <RegionalIndicators records={metricRecords} scopeLabel={scopeLabel} />
+              ) : (
+                <p className="followup-empty" role="status">
+                  Los datos aún no están disponibles.
+                </p>
+              )}
               {route.view === 'detail' && municipality ? (
                 <MunicipalityPlanDetail
                   municipality={municipality}
                   records={recordsForMunicipality}
+                  allFrontCounts={bundle.quality.allFrontCounts[municipality.id] ?? {}}
                   cutoffDate={bundle.cutoffDate}
                   onBack={() => navigate({ municipalityId: route.municipalityId, view: 'map' }, 'push')}
                 />
+              ) : detailLoading ? (
+                <div className="followup-data-loading" role="status" aria-live="polite">
+                  <span className="followup-data-loading__pulse" aria-hidden="true" />
+                  <strong>Cargando los datos del municipio…</strong>
+                </div>
               ) : (
                 <section id="followup-map-section" className="followup-map-section" aria-labelledby="followup-map-title">
                   <div className="followup-map-section__heading">
@@ -155,7 +177,8 @@ export function FollowupDashboard() {
                     />
                     <MunicipalityPlanCard
                       municipality={municipality}
-                      onViewDetails={() => navigate({ municipalityId: route.municipalityId, view: 'detail' }, 'push')}
+                      hasData={hasMunicipalityData}
+                      onViewDetails={openMunicipalityDetail}
                     />
                   </div>
                   <div className="followup-card-heading">
@@ -184,7 +207,10 @@ export function FollowupDashboard() {
                   Fuente: hoja “Consolidado ” del archivo de seguimiento · Corte: {bundle.cutoffDate ?? 'Sin dato'} ·{' '}
                   {bundle.records.length.toLocaleString('es-CO')} metas incluidas
                 </span>
-                <span>Los errores #N/A y #VALUE! se conservan como “Sin dato” hasta que se corrija la fuente; no se usan como cero.</span>
+                <span>
+                  Una ejecución anual en blanco se muestra como 0 porque corresponde a una meta sin reporte de la alcaldía; la ausencia
+                  total de presupuesto conserva el aviso de disponibilidad.
+                </span>
               </div>
             </>
           ) : (

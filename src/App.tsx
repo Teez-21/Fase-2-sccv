@@ -317,20 +317,6 @@ export function App() {
                   <span className="view-toolbar__hint">
                     {formatNumber(visibleMunicipalities.length)} municipios coinciden con los filtros
                   </span>
-                  <button
-                    type="button"
-                    className="button button--outline"
-                    onClick={() => {
-                      window.open(
-                        `${window.location.origin}${window.location.pathname}${window.location.search}`,
-                        '_blank',
-                        'noopener,noreferrer',
-                      )
-                      track('abrir_pantalla_completa', {})
-                    }}
-                  >
-                    ↗ Abrir en pantalla completa
-                  </button>
                 </div>
                 {view === 'map' ? (
                   <div className="map-layout">

@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "pnpm data:build && tsc -b && vite build",
+    "build": "pnpm data:build && pnpm data:followup && tsc -b && vite build",
     "data:build": "tsx scripts/build-data.ts",
     "data:check": "tsx scripts/build-data.ts --check",
     "data:followup": "tsx scripts/build-followup-data.ts",

@@ -8,7 +8,10 @@ const XLSX = require('xlsx') as typeof import('xlsx')
 const root = process.cwd()
 const outputPath = path.join(root, 'src', 'data', 'seguimiento.json')
 const municipalityPath = path.join(root, 'src', 'data', 'disponibilidad.json')
-const inputPath = process.argv.slice(2).find((argument) => !argument.startsWith('--')) ?? process.env.SEGUIMIENTO_XLSX
+const inputPath =
+  process.argv.slice(2).find((argument) => !argument.startsWith('--')) ??
+  process.env.SEGUIMIENTO_XLSX ??
+  path.join(root, 'data', 'PlanesdeDesarrolloSabanaCentro-Fase2.xlsx')
 const approvedSheet = 'Consolidado'
 const excludedExcelRow = 3160
 
@@ -16,6 +19,12 @@ const frontsByNormalizedName: Record<string, StudyFront> = {
   'seguridad y convivencia ciudadana': 'Seguridad y Convivencia Ciudadana',
   'politicas sociales': 'Políticas Sociales',
   'desarrollo economico y empleo': 'Desarrollo Económico y Empleo',
+}
+
+const allFrontsByNormalizedName: Record<string, string> = {
+  ...frontsByNormalizedName,
+  'movilidad y seguridad vial': 'Movilidad y Seguridad Vial',
+  'servicios publicos y vivienda': 'Servicios Públicos y Vivienda',
 }
 
 const municipalityIds: Record<string, string> = {
@@ -31,6 +40,8 @@ const municipalityIds: Record<string, string> = {
   tocancipa: '25817',
   zipaquira: '25899',
 }
+
+const allowedMunicipalityNames = new Set(['nemocon', 'tocancipa', 'gachancipa', 'cajica', 'tenjo', 'sopo', 'cota'])
 
 function normalize(value: unknown): string {
   return String(value ?? '')
@@ -80,6 +91,21 @@ function asDataCell(source: SourceCell, keepText = false): DataCell {
     ...(keepText && source.formatted ? { raw: source.formatted } : {}),
     ...(source.error ? { error: source.error } : {}),
   }
+}
+
+function asExecutionCell(source: SourceCell, programmed: SourceCell): DataCell {
+  if (source.state === 'blank' && typeof programmed.value === 'number' && programmed.value > 0) {
+    return { value: 0, state: 'value', assumedZero: true }
+  }
+  return asDataCell(source)
+}
+
+function asPercentageCell(source: SourceCell): DataCell {
+  if (source.error === '#DIV/0!') return { value: 0, state: 'value', raw: source.formatted, error: source.error, assumedZero: true }
+  if (typeof source.value === 'number' && Number.isFinite(source.value)) {
+    return { value: source.value * 100, state: source.state, ...(source.formatted ? { raw: source.formatted } : {}) }
+  }
+  return asDataCell(source, true)
 }
 
 function normalizedSheetName(sheetNames: string[]): string {
@@ -143,6 +169,9 @@ function build() {
     'avance 2024',
     'avance esperado 2025',
     'avance 2025',
+    'porcentaje de avance',
+    'porcentaje de avance 2025',
+    'porcentaje de avance promedio',
     'presupuesto programado 2024',
     'presupuesto ejecutado 2024',
     'porcentaje de avance presupuestal 2024',
@@ -165,11 +194,25 @@ function build() {
   const sourceClassificationDifferences = { category: 0, group: 0 }
   let sourceRows = 0
   let excludedRow3160 = 0
+  let excludedOtherMunicipality = 0
   let excludedUnknownMunicipality = 0
   let cutoffDate: string | null = null
+  const allFrontCounts: Record<string, Record<string, number>> = {}
 
   for (let row = range.s.r + 1; row <= range.e.r; row += 1) {
     const excelRow = row + 1
+    const municipalityNameForCount = sourceCell(sheet, row, column('Municipio')).formatted
+    const municipalityIdForCount = municipalityIds[normalize(municipalityNameForCount)]
+    const allFront = allFrontsByNormalizedName[normalize(sourceCell(sheet, row, column('Frente Temático')).formatted)]
+    if (
+      municipalityIdForCount &&
+      allowedMunicipalityNames.has(normalize(municipalityNameForCount)) &&
+      allFront &&
+      excelRow !== excludedExcelRow
+    ) {
+      allFrontCounts[municipalityIdForCount] ??= {}
+      allFrontCounts[municipalityIdForCount][allFront] = (allFrontCounts[municipalityIdForCount][allFront] ?? 0) + 1
+    }
     const frontText = sourceCell(sheet, row, column('Frente Temático')).formatted
     const front = frontsByNormalizedName[normalize(frontText)]
     if (!front) continue
@@ -185,6 +228,10 @@ function build() {
     errors.value += rowErrors.value
 
     const municipalityName = sourceCell(sheet, row, column('Municipio')).formatted
+    if (!allowedMunicipalityNames.has(normalize(municipalityName))) {
+      excludedOtherMunicipality += 1
+      continue
+    }
     const municipalityId = municipalityIds[normalize(municipalityName)]
     if (!municipalityId) {
       excludedUnknownMunicipality += 1
@@ -207,6 +254,9 @@ function build() {
     const materialActual2024 = sourceCell(sheet, row, column('Avance 2024'))
     const materialProgrammed2025 = sourceCell(sheet, row, column('Avance esperado 2025'))
     const materialActual2025 = sourceCell(sheet, row, column('Avance 2025'))
+    const materialRate2024 = sourceCell(sheet, row, column('Porcentaje de avance'))
+    const materialRate2025 = sourceCell(sheet, row, column('Porcentaje de avance 2025'))
+    const materialAverageRate = sourceCell(sheet, row, column('Porcentaje de avance promedio'))
     const budgetProgrammed2024 = sourceCell(sheet, row, column('Presupuesto programado 2024'))
     const budgetExecuted2024 = sourceCell(sheet, row, column('Presupuesto ejecutado 2024'))
     const budgetRate2024 = sourceCell(sheet, row, column('Porcentaje de avance presupuestal 2024'))
@@ -233,19 +283,22 @@ function build() {
       baseline: displaySource(baseline),
       fourYearTarget: displaySource(target),
       cumulativeProgress: displaySource(cumulative),
+      materialAverageRateSource: asPercentageCell(materialAverageRate),
       years: {
         '2024': {
           materialProgrammed: asDataCell(materialProgrammed2024),
-          materialActual: asDataCell(materialActual2024),
+          materialActual: asExecutionCell(materialActual2024, materialProgrammed2024),
+          materialRateSource: asPercentageCell(materialRate2024),
           budgetProgrammed: asDataCell(budgetProgrammed2024),
-          budgetExecuted: asDataCell(budgetExecuted2024),
+          budgetExecuted: asExecutionCell(budgetExecuted2024, budgetProgrammed2024),
           budgetRateSource: asDataCell(budgetRate2024),
         },
         '2025': {
           materialProgrammed: asDataCell(materialProgrammed2025),
-          materialActual: asDataCell(materialActual2025),
+          materialActual: asExecutionCell(materialActual2025, materialProgrammed2025),
+          materialRateSource: asPercentageCell(materialRate2025),
           budgetProgrammed: asDataCell(budgetProgrammed2025),
-          budgetExecuted: asDataCell(budgetExecuted2025),
+          budgetExecuted: asExecutionCell(budgetExecuted2025, budgetProgrammed2025),
           budgetRateSource: asDataCell(budgetRate2025),
         },
       },
@@ -264,16 +317,18 @@ function build() {
       sourceRows,
       includedRows: records.length,
       excludedUnknownMunicipality,
+      excludedOtherMunicipality,
       excludedRow3160,
       sourceClassificationDifferences,
       formulaErrors: errors,
+      allFrontCounts,
     },
     records,
   }
 
   fs.writeFileSync(outputPath, `${JSON.stringify(bundle, null, 2)}\n`)
   console.log(
-    `Seguimiento generado: ${records.length} metas; fuente=${sheetName.trim()}; fila 3160 excluida; clasificaciones distintas al mapa: categoría ${sourceClassificationDifferences.category}, grupo ${sourceClassificationDifferences.group}; errores: #N/A ${errors.na}, #DIV/0! ${errors.div0}, #VALUE! ${errors.value}`,
+    `Seguimiento generado: ${records.length} metas; fuente=${sheetName.trim()}; municipios permitidos=${allowedMunicipalityNames.size}; fila 3160 excluida; clasificaciones distintas al mapa: categoría ${sourceClassificationDifferences.category}, grupo ${sourceClassificationDifferences.group}; errores: #N/A ${errors.na}, #DIV/0! ${errors.div0}, #VALUE! ${errors.value}`,
   )
 }
 
