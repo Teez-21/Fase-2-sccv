@@ -5,7 +5,7 @@ const percentFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 
 const coverageFormat = new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits: 0 })
 const numberFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 })
 const currencyFormat = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 })
-const budgetUnavailableMessage = 'La información de ejecución presupuestal para este municipio no esta disponible'
+const budgetUnavailableMessage = 'Los datos de presupuesto por meta no están disponibles para este municipio'
 
 function percent(value: number | null): string {
   return value === null ? 'Sin dato' : `${percentFormat.format(value)}%`

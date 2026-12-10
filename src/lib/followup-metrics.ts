@@ -39,6 +39,10 @@ function isRatioError(cell: DataCell): boolean {
   return cell.error === '#DIV/0!'
 }
 
+function hasBudgetAllocation(cell: DataCell): boolean {
+  return isNumber(cell) && cell.value !== 0
+}
+
 export function filterFollowupRecords(records: FollowupRecord[], filters: RecordFilters = {}): FollowupRecord[] {
   return records.filter((record) => {
     if (filters.municipalityId && record.municipalityId !== filters.municipalityId) return false
@@ -68,7 +72,7 @@ export function calculateMunicipalitySummary(records: FollowupRecord[]): Municip
       if (isNumber(annual.materialActual) && annual.materialActual.value === 0) withoutProgress[year] += 1
     }
     let recordWithoutBudgetExecution = false
-    let recordWithoutBudgetAllocation = false
+    let recordWithoutBudgetAllocation = true
     for (const year of ['2024', '2025'] as FollowupYear[]) {
       const annual = record.years[year]
       if (
@@ -79,7 +83,7 @@ export function calculateMunicipalitySummary(records: FollowupRecord[]): Municip
       ) {
         recordWithoutBudgetExecution = true
       }
-      if (isNumber(annual.budgetProgrammed) && annual.budgetProgrammed.value === 0) recordWithoutBudgetAllocation = true
+      if (hasBudgetAllocation(annual.budgetProgrammed)) recordWithoutBudgetAllocation = false
     }
     if (recordWithoutBudgetExecution) withoutBudgetExecution += 1
     if (recordWithoutBudgetAllocation) withoutBudgetAllocation += 1

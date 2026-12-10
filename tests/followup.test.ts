@@ -167,12 +167,12 @@ describe('detalle individual y valores ausentes', () => {
   })
 
   it('resume un municipio con metas, frentes y estados anuales', () => {
-    const summary = calculateMunicipalitySummary([record('a', 10, 0, 100, 0), record('b', 0, 0, 0, 0)])
-    expect(summary.totalMetas).toBe(2)
+    const summary = calculateMunicipalitySummary([record('a', 10, 0, 100, 0), record('b', 0, 0, null, null), record('c', 10, 0, 0, 0)])
+    expect(summary.totalMetas).toBe(3)
     expect(summary.notProgrammed['2024']).toBe(1)
-    expect(summary.withoutProgress['2024']).toBe(2)
+    expect(summary.withoutProgress['2024']).toBe(3)
     expect(summary.withoutBudgetExecution).toBe(1)
-    expect(summary.withoutBudgetAllocation).toBe(1)
-    expect(summary.frontDistribution[0]).toMatchObject({ front: 'Políticas Sociales', count: 2, share: 1 })
+    expect(summary.withoutBudgetAllocation).toBe(2)
+    expect(summary.frontDistribution[0]).toMatchObject({ front: 'Políticas Sociales', count: 3, share: 1 })
   })
 })

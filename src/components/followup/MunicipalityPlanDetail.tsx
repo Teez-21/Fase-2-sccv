@@ -310,7 +310,7 @@ function NotProgrammedBars({ total, counts }: { total: number; counts: Record<Fo
   )
 }
 
-const budgetUnavailableMessage = 'La información de ejecución presupuestal para este municipio no esta disponible'
+const budgetUnavailableMessage = 'Los datos de presupuesto por meta no están disponibles para este municipio'
 
 function MissingOutcomeBars({
   total,
@@ -416,7 +416,11 @@ function GeneralData({ records, allFrontCounts }: { records: FollowupRecord[]; a
         </div>
         <div className="followup-general-data__allocation">
           <span>Sin asignación presupuestal</span>
-          <strong>{summary.withoutBudgetAllocation}</strong>
+          {budgetUnavailable ? (
+            <strong className="followup-budget-unavailable-message">{budgetUnavailableMessage}</strong>
+          ) : (
+            <strong>{summary.withoutBudgetAllocation}</strong>
+          )}
         </div>
       </div>
     </section>
@@ -446,14 +450,14 @@ function AnnualBudgetCell({
 }) {
   const annual = record.years[year]
   const ratio = calculateBudgetMetaPercent(annual.budgetProgrammed, annual.budgetExecuted)
-  const budgetUnavailable = annual.budgetProgrammed.value === null && annual.budgetExecuted.value === null
+  const budgetUnavailable = annual.budgetProgrammed.value === null
 
   if (municipalityBudgetUnavailable) {
     return <div className="followup-table-cell followup-budget-unavailable-message">{budgetUnavailableMessage}</div>
   }
 
   if (budgetUnavailable) {
-    return <div className="followup-table-cell">Los datos de Presupuesto no están disponibles en este momento.</div>
+    return <div className="followup-table-cell followup-budget-unavailable-message">{budgetUnavailableMessage}</div>
   }
 
   return (
