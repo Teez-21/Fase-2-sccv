@@ -119,6 +119,8 @@ function SemiPie({ counts }: { counts: Record<string, number> }) {
           front,
           count,
           color: ALL_FRONT_COLORS[index % ALL_FRONT_COLORS.length],
+          percentage: (count / total) * 100,
+          labelAngle: (start + end) / 2,
           path: `M 100 100 L ${startPoint[0]} ${startPoint[1]} A 82 82 0 0 1 ${endPoint[0]} ${endPoint[1]} Z`,
         }
       })
@@ -128,7 +130,21 @@ function SemiPie({ counts }: { counts: Record<string, number> }) {
     <div className="followup-semi-pie" aria-label="Distribución de metas entre los cinco frentes temáticos">
       <svg viewBox="0 0 200 108" role="img" aria-hidden="true">
         {paths.map((item) => (
-          <path key={item.front} d={item.path} fill={item.color} stroke="#fffdf8" strokeWidth="1.5" />
+          <g className="followup-semi-pie__segment" key={item.front} tabIndex={0}>
+            <path d={item.path} fill={item.color} stroke="#fffdf8" strokeWidth="1.5">
+              <title>{`${item.front}: ${rateFormat.format(item.percentage)}%`}</title>
+            </path>
+            <text
+              className="followup-semi-pie__percentage"
+              x={100 + 49 * Math.cos(item.labelAngle)}
+              y={100 - 49 * Math.sin(item.labelAngle)}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              style={{ fill: item.color }}
+            >
+              {rateFormat.format(item.percentage)}%
+            </text>
+          </g>
         ))}
       </svg>
       <div className="followup-semi-pie__legend">
@@ -160,8 +176,12 @@ function GoalGauge({ total, threeFrontTotal }: { total: number; threeFrontTotal:
         <h4 id="followup-goal-gauge-title">Total y tres frentes</h4>
       </div>
       <svg viewBox="0 0 200 116" role="img" aria-label={`${total} metas totales y ${threeFrontTotal} metas en los tres frentes`}>
-        <path className="followup-goal-gauge__arc followup-goal-gauge__arc--total" d={halfDonutPath(78)} />
-        <path className="followup-goal-gauge__arc followup-goal-gauge__arc--three-fronts" d={halfDonutPath(59, proportion)} />
+        <path className="followup-goal-gauge__arc followup-goal-gauge__arc--total" d={halfDonutPath(78)}>
+          <title>Total de metas: 100%</title>
+        </path>
+        <path className="followup-goal-gauge__arc followup-goal-gauge__arc--three-fronts" d={halfDonutPath(59, proportion)}>
+          <title>Metas en los tres frentes: {rateFormat.format(proportion * 100)}%</title>
+        </path>
       </svg>
       <div className="followup-goal-gauge__labels">
         <span>
@@ -185,22 +205,28 @@ function NotProgrammedBars({ total, counts }: { total: number; counts: Record<Fo
         <h4 id="followup-not-programmed-title">Metas no programadas</h4>
       </div>
       <p className="followup-dashboard-caption">Cada barra representa el total de metas en los tres frentes.</p>
-      <div className="followup-stacked-bars__rows">
+      <div className="followup-stacked-bars__columns">
         {(['2024', '2025'] as FollowupYear[]).map((year) => {
           const missing = counts[year]
           const remaining = Math.max(total - missing, 0)
           return (
-            <div className="followup-stacked-bars__row" key={year}>
+            <div className="followup-stacked-bars__column" key={year}>
               <span className="followup-stacked-bars__year">{year}</span>
-              <div className="followup-stacked-bars__track" role="img" aria-label={`${year}: ${missing} metas no programadas de ${total}`}>
+              <div
+                className="followup-stacked-bars__track"
+                role="img"
+                aria-label={`${year}: ${missing} metas no programadas de ${total}`}
+                title={`${year}: ${total ? rateFormat.format((missing / total) * 100) : 0}% no programadas`}
+              >
                 <span
                   className="followup-stacked-bars__segment followup-stacked-bars__segment--missing"
-                  style={{ width: `${total ? (missing / total) * 100 : 0}%` }}
+                  style={{ height: `${total ? (missing / total) * 100 : 0}%` }}
                 />
                 <span
                   className="followup-stacked-bars__segment followup-stacked-bars__segment--remaining"
-                  style={{ width: `${total ? (remaining / total) * 100 : 0}%` }}
+                  style={{ height: `${total ? (remaining / total) * 100 : 0}%` }}
                 />
+                <span className="followup-stacked-bars__percentage">{total ? rateFormat.format((missing / total) * 100) : 0}%</span>
               </div>
               <strong>{missing}</strong>
             </div>
@@ -249,11 +275,17 @@ function MissingOutcomeBars({ total, summary }: { total: number; summary: Return
               return (
                 <div className="followup-outcome-bars__item" key={metric.key}>
                   <span>{metric.label}</span>
-                  <div className="followup-outcome-bars__track" role="img" aria-label={`${year}, ${metric.label}: ${value} de ${total}`}>
+                  <div
+                    className="followup-outcome-bars__track"
+                    role="img"
+                    aria-label={`${year}, ${metric.label}: ${value} de ${total}`}
+                    title={`${year}, ${metric.label}: ${total ? rateFormat.format((value / total) * 100) : 0}%`}
+                  >
                     <span
                       className={`followup-outcome-bars__fill ${metric.className}`}
                       style={{ width: `${total ? (value / total) * 100 : 0}%` }}
                     />
+                    <span className="followup-outcome-bars__percentage">{total ? rateFormat.format((value / total) * 100) : 0}%</span>
                   </div>
                   <b>{value}</b>
                 </div>
@@ -285,9 +317,16 @@ function GeneralData({ records, allFrontCounts }: { records: FollowupRecord[]; a
         </p>
       </div>
       <div className="followup-general-data__visuals">
-        <GoalGauge total={total} threeFrontTotal={threeFrontTotal} />
+        <div className="followup-general-distribution">
+          <div className="followup-dashboard-heading">
+            <span className="followup-eyebrow">Distribución</span>
+            <h4>Por frente temático</h4>
+          </div>
+          <SemiPie counts={allFrontCounts} />
+        </div>
         <NotProgrammedBars total={threeFrontTotal} counts={summary.notProgrammed} />
         <MissingOutcomeBars total={threeFrontTotal} summary={summary} />
+        <GoalGauge total={total} threeFrontTotal={threeFrontTotal} />
       </div>
       <div className="followup-general-data__supporting-metrics">
         <div className="followup-general-data__average">
@@ -298,13 +337,6 @@ function GeneralData({ records, allFrontCounts }: { records: FollowupRecord[]; a
           <span>Sin asignación presupuestal</span>
           <strong>{summary.withoutBudgetAllocation}</strong>
         </div>
-      </div>
-      <div className="followup-general-distribution">
-        <div>
-          <strong>Distribución por frente temático</strong>
-          <small>Las cinco categorías del plan</small>
-        </div>
-        <SemiPie counts={allFrontCounts} />
       </div>
     </section>
   )
