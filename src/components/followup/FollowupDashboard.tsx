@@ -5,7 +5,6 @@ import { filterFollowupRecords } from '../../lib/followup-metrics'
 import type { FollowupBundle } from '../../lib/followup-types'
 import type { DataBundle } from '../../lib/types'
 import { readFollowupRoute, writeFollowupRoute, type FollowupRoute } from '../../lib/followup-url'
-import { MunicipalityCards } from './MunicipalityCards'
 import { MunicipalityPlanCard } from './MunicipalityPlanCard'
 import { MunicipalityPlanDetail } from './MunicipalityPlanDetail'
 import { LoadingMap } from '../LoadingMap'
@@ -179,11 +178,7 @@ export function FollowupDashboard() {
                       onViewDetails={openMunicipalityDetail}
                     />
                   </div>
-                  <div className="followup-card-heading">
-                    <div>
-                      <span className="followup-eyebrow">Acceso directo</span>
-                      <h3>Elige una tarjeta municipal</h3>
-                    </div>
+                  <div className="followup-map-actions">
                     <button
                       type="button"
                       className="followup-secondary-button"
@@ -193,11 +188,6 @@ export function FollowupDashboard() {
                       Ver resumen regional
                     </button>
                   </div>
-                  <MunicipalityCards
-                    municipalities={municipalities}
-                    selectedId={route.municipalityId}
-                    onSelect={(id) => navigate({ municipalityId: id, view: 'map' })}
-                  />
                 </section>
               )}
               <div className="followup-source-note">

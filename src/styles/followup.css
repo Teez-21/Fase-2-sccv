@@ -86,7 +86,6 @@
 .followup-section-heading,
 .followup-indicators__heading,
 .followup-map-section__heading,
-.followup-card-heading,
 .followup-meta-chart__heading,
 .followup-meta-table__heading {
   display: flex;
@@ -127,7 +126,6 @@
 }
 .followup-indicators__heading h3,
 .followup-map-section__heading h3,
-.followup-card-heading h3,
 .followup-meta-chart__heading h3,
 .followup-meta-table__heading h3 {
   margin-top: 7px;
@@ -508,68 +506,15 @@
   color: #315a5b;
   white-space: nowrap;
 }
-.followup-card-heading {
-  margin: 31px 0 14px;
-}
 .followup-secondary-button {
   border: 1px solid #c8dbd8;
   background: #fff;
   color: var(--teal-dark);
 }
-.followup-municipality-cards {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 9px;
-}
-.followup-municipality-tile {
+.followup-map-actions {
   display: flex;
-  min-width: 0;
-  min-height: 58px;
-  align-items: center;
-  gap: 9px;
-  border: 1px solid #e1e9e7;
-  border-radius: 15px;
-  padding: 7px 10px;
-  background: #fff;
-  color: #364f51;
-  text-align: left;
-  transition:
-    transform 170ms ease,
-    border-color 170ms ease,
-    background 170ms ease,
-    box-shadow 170ms ease;
-}
-.followup-municipality-tile:hover,
-.followup-municipality-tile.is-selected {
-  transform: translateY(-2px);
-  border-color: var(--teal);
-  background: #eff8f6;
-  box-shadow: 0 6px 16px rgba(0, 82, 89, 0.09);
-}
-.followup-municipality-tile__marker {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
-  place-items: center;
-  border-radius: 10px;
-  background: #e4f1ef;
-  color: var(--teal-dark);
-  font-family: Lato, sans-serif;
-  font-size: 0.8rem;
-  font-weight: 900;
-}
-.followup-municipality-tile > span:nth-child(2) {
-  overflow: hidden;
-  font-size: 0.73rem;
-  font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.followup-municipality-tile__arrow {
-  margin-left: auto;
-  color: #93a6a4;
-  font-size: 0.8rem;
+  justify-content: flex-end;
+  margin-top: 18px;
 }
 .followup-detail {
   padding-top: 58px;
@@ -658,48 +603,6 @@
   gap: 14px;
   margin-top: 14px;
 }
-.followup-general-data__years {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 14px;
-}
-.followup-general-data__year {
-  padding: 16px;
-  border: 1px solid #e8eeec;
-  border-radius: 15px;
-  background: #fbfcfa;
-}
-.followup-general-data__year h4 {
-  margin: 0 0 12px;
-  color: var(--teal-dark);
-  font-family: Lato, sans-serif;
-  font-size: 1.15rem;
-}
-.followup-general-data__year p {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 12px;
-  margin: 10px 0 0;
-  padding-top: 10px;
-  border-top: 1px solid #e5ece9;
-}
-.followup-general-data__year span,
-.followup-general-data__year small {
-  color: #657879;
-  font-size: 0.72rem;
-}
-.followup-general-data__year strong {
-  grid-row: span 2;
-  align-self: center;
-  color: var(--teal-dark);
-  font-family: Lato, sans-serif;
-  font-size: 1.45rem;
-}
-.followup-general-data__year small {
-  font-size: 0.64rem;
-}
 .followup-general-data__average {
   grid-column: 1 / -1;
   display: flex;
@@ -719,31 +622,216 @@
   font-family: Lato, sans-serif;
   font-size: 1.55rem;
 }
-.followup-municipality-dashboard {
+.followup-general-data__visuals {
   display: grid;
-  grid-column: 1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 14px;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(240px, 0.85fr) minmax(0, 1.15fr);
+  gap: 16px;
+  margin-top: 2px;
 }
-.followup-municipality-dashboard div {
-  display: grid;
-  gap: 3px;
-  padding: 10px;
+.followup-goal-gauge,
+.followup-stacked-bars,
+.followup-outcome-bars {
+  min-width: 0;
+  padding: 16px;
   border: 1px solid #e1e9e7;
-  border-radius: 11px;
-  background: #fff;
+  border-radius: 15px;
+  background: #fbfcfa;
 }
-.followup-municipality-dashboard span,
+.followup-goal-gauge {
+  grid-row: span 2;
+}
+.followup-dashboard-heading {
+  display: grid;
+  gap: 4px;
+}
+.followup-dashboard-heading h4 {
+  margin: 0;
+  color: #315a5b;
+  font-family: Lato, sans-serif;
+  font-size: 1.05rem;
+}
+.followup-goal-gauge svg {
+  display: block;
+  width: min(100%, 300px);
+  height: auto;
+  margin: 12px auto 0;
+  overflow: visible;
+}
+.followup-goal-gauge__arc {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 12;
+}
+.followup-goal-gauge__arc--total {
+  stroke: var(--teal);
+}
+.followup-goal-gauge__arc--three-fronts {
+  stroke: var(--yellow);
+}
+.followup-goal-gauge__labels {
+  display: grid;
+  gap: 7px;
+  margin-top: 2px;
+  color: #657879;
+  font-size: 0.7rem;
+}
+.followup-goal-gauge__labels span,
+.followup-chart-legend span,
+.followup-outcome-bars__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.followup-goal-gauge__labels strong {
+  color: #315a5b;
+  font-family: Lato, sans-serif;
+  font-size: 1rem;
+}
+.followup-goal-gauge__dot,
+.followup-chart-legend__swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+}
+.followup-goal-gauge__dot--total {
+  background: var(--teal);
+}
+.followup-goal-gauge__dot--three-fronts {
+  background: var(--yellow);
+}
+.followup-dashboard-caption {
+  margin: 7px 0 12px;
+  color: #7a8988;
+  font-size: 0.65rem;
+  line-height: 1.4;
+}
+.followup-stacked-bars__rows {
+  display: grid;
+  gap: 12px;
+}
+.followup-stacked-bars__row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 28px;
+  gap: 8px;
+  align-items: center;
+  color: #657879;
+  font-size: 0.7rem;
+}
+.followup-stacked-bars__year {
+  font-weight: 800;
+}
+.followup-stacked-bars__track {
+  display: flex;
+  height: 18px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #eaf0ee;
+}
+.followup-stacked-bars__segment {
+  height: 100%;
+}
+.followup-stacked-bars__segment--missing {
+  background: var(--yellow);
+}
+.followup-stacked-bars__segment--remaining {
+  background: #dce9e6;
+}
+.followup-stacked-bars__row strong,
+.followup-outcome-bars__item b {
+  color: #315a5b;
+  font-family: Lato, sans-serif;
+  font-size: 0.9rem;
+  text-align: right;
+}
+.followup-chart-legend,
+.followup-outcome-bars__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 12px;
+  color: #657879;
+  font-size: 0.63rem;
+}
+.followup-chart-legend__swatch--missing,
+.followup-outcome-bars__fill--budget {
+  background: var(--yellow);
+}
+.followup-chart-legend__swatch--remaining {
+  background: #dce9e6;
+}
+.followup-outcome-bars__legend {
+  margin-top: 12px;
+}
+.followup-outcome-bars__fill--progress {
+  background: var(--teal);
+}
+.followup-outcome-bars__rows {
+  display: grid;
+  gap: 11px;
+  margin-top: 12px;
+}
+.followup-outcome-bars__row {
+  display: grid;
+  gap: 8px;
+}
+.followup-outcome-bars__row > strong {
+  color: #315a5b;
+  font-family: Lato, sans-serif;
+  font-size: 0.78rem;
+}
+.followup-outcome-bars__item {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 28px;
+  gap: 8px;
+  align-items: center;
+  color: #657879;
+  font-size: 0.64rem;
+}
+.followup-outcome-bars__track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #eaf0ee;
+}
+.followup-outcome-bars__fill {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+}
+.followup-general-data__supporting-metrics {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(170px, 0.35fr);
+  gap: 10px;
+}
+.followup-general-data__allocation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid #e1e9e7;
+  border-radius: 14px;
+  background: #fbfcfa;
+  color: #657879;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.followup-general-data__allocation strong {
+  color: var(--teal-dark);
+  font-family: Lato, sans-serif;
+  font-size: 1.4rem;
+}
 .followup-general-distribution {
+  grid-column: 1 / -1;
   color: #657879;
   font-size: 0.64rem;
   line-height: 1.35;
-}
-.followup-municipality-dashboard strong {
-  color: var(--teal-dark);
-  font-family: Lato, sans-serif;
-  font-size: 1.25rem;
 }
 .followup-general-distribution {
   grid-column: 2;
@@ -1170,9 +1258,6 @@
   .followup-plan-card__source {
     margin-bottom: 0;
   }
-  .followup-municipality-cards {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 @media (max-width: 720px) {
   .followup-hero {
@@ -1194,7 +1279,6 @@
   .followup-section-heading,
   .followup-indicators__heading,
   .followup-map-section__heading,
-  .followup-card-heading,
   .followup-meta-chart__heading,
   .followup-meta-table__heading {
     display: block;
@@ -1251,23 +1335,11 @@
   .followup-plan-card .followup-primary-button {
     min-width: 0;
   }
-  .followup-card-heading {
-    margin-top: 25px;
+  .followup-map-actions {
+    justify-content: stretch;
   }
-  .followup-card-heading .followup-secondary-button {
-    margin-top: 12px;
-  }
-  .followup-municipality-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-  }
-  .followup-municipality-tile {
-    min-height: 52px;
-    gap: 7px;
-    padding: 6px 7px;
-  }
-  .followup-municipality-tile > span:nth-child(2) {
-    font-size: 0.68rem;
+  .followup-map-actions .followup-secondary-button {
+    width: 100%;
   }
   .followup-detail__header {
     display: block;
@@ -1282,18 +1354,24 @@
   .followup-meta-chart__years {
     grid-template-columns: 1fr;
   }
-  .followup-general-data__years {
-    grid-template-columns: 1fr;
-  }
   .followup-general-data {
     display: block;
+  }
+  .followup-general-data__visuals {
+    grid-template-columns: 1fr;
+  }
+  .followup-goal-gauge {
+    grid-row: auto;
+  }
+  .followup-general-data__supporting-metrics {
+    grid-template-columns: 1fr;
   }
   .followup-general-data__average {
     display: grid;
     gap: 5px;
   }
-  .followup-municipality-dashboard {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .followup-outcome-bars__item {
+    grid-template-columns: 100px minmax(0, 1fr) 28px;
   }
   .followup-bar-row {
     grid-template-columns: 67px minmax(45px, 1fr) minmax(84px, auto);
@@ -1330,7 +1408,6 @@
 @media (prefers-reduced-motion: reduce) {
   .followup-indicator,
   .followup-map__municipality,
-  .followup-municipality-tile,
   .followup-primary-button,
   .followup-secondary-button,
   .followup-back-button,

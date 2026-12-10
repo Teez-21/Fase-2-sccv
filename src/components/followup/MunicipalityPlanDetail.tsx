@@ -144,21 +144,133 @@ function SemiPie({ counts }: { counts: Record<string, number> }) {
   )
 }
 
+function halfDonutPath(radius: number, progress = 1): string {
+  const angle = Math.PI - Math.min(Math.max(progress, 0), 1) * Math.PI
+  const x = 100 + radius * Math.cos(angle)
+  const y = 100 - radius * Math.sin(angle)
+  return `M ${100 - radius} 100 A ${radius} ${radius} 0 0 1 ${x} ${y}`
+}
+
+function GoalGauge({ total, threeFrontTotal }: { total: number; threeFrontTotal: number }) {
+  const proportion = total ? threeFrontTotal / total : 0
+  return (
+    <section className="followup-goal-gauge" aria-labelledby="followup-goal-gauge-title">
+      <div className="followup-dashboard-heading">
+        <span className="followup-eyebrow">Cobertura de metas</span>
+        <h4 id="followup-goal-gauge-title">Total y tres frentes</h4>
+      </div>
+      <svg viewBox="0 0 200 116" role="img" aria-label={`${total} metas totales y ${threeFrontTotal} metas en los tres frentes`}>
+        <path className="followup-goal-gauge__arc followup-goal-gauge__arc--total" d={halfDonutPath(78)} />
+        <path className="followup-goal-gauge__arc followup-goal-gauge__arc--three-fronts" d={halfDonutPath(59, proportion)} />
+      </svg>
+      <div className="followup-goal-gauge__labels">
+        <span>
+          <i className="followup-goal-gauge__dot followup-goal-gauge__dot--total" aria-hidden="true" />
+          <strong>{total}</strong> total de metas
+        </span>
+        <span>
+          <i className="followup-goal-gauge__dot followup-goal-gauge__dot--three-fronts" aria-hidden="true" />
+          <strong>{threeFrontTotal}</strong> en los tres frentes
+        </span>
+      </div>
+    </section>
+  )
+}
+
+function NotProgrammedBars({ total, counts }: { total: number; counts: Record<FollowupYear, number> }) {
+  return (
+    <section className="followup-stacked-bars" aria-labelledby="followup-not-programmed-title">
+      <div className="followup-dashboard-heading">
+        <span className="followup-eyebrow">Programación</span>
+        <h4 id="followup-not-programmed-title">Metas no programadas</h4>
+      </div>
+      <p className="followup-dashboard-caption">Cada barra representa el total de metas en los tres frentes.</p>
+      <div className="followup-stacked-bars__rows">
+        {(['2024', '2025'] as FollowupYear[]).map((year) => {
+          const missing = counts[year]
+          const remaining = Math.max(total - missing, 0)
+          return (
+            <div className="followup-stacked-bars__row" key={year}>
+              <span className="followup-stacked-bars__year">{year}</span>
+              <div className="followup-stacked-bars__track" role="img" aria-label={`${year}: ${missing} metas no programadas de ${total}`}>
+                <span
+                  className="followup-stacked-bars__segment followup-stacked-bars__segment--missing"
+                  style={{ width: `${total ? (missing / total) * 100 : 0}%` }}
+                />
+                <span
+                  className="followup-stacked-bars__segment followup-stacked-bars__segment--remaining"
+                  style={{ width: `${total ? (remaining / total) * 100 : 0}%` }}
+                />
+              </div>
+              <strong>{missing}</strong>
+            </div>
+          )
+        })}
+      </div>
+      <div className="followup-chart-legend">
+        <span>
+          <i className="followup-chart-legend__swatch followup-chart-legend__swatch--missing" />
+          No programadas
+        </span>
+        <span>
+          <i className="followup-chart-legend__swatch followup-chart-legend__swatch--remaining" />
+          Programadas o con dato
+        </span>
+      </div>
+    </section>
+  )
+}
+
+function MissingOutcomeBars({ total, summary }: { total: number; summary: ReturnType<typeof calculateMunicipalitySummary> }) {
+  const metrics = [
+    { key: 'withoutProgress' as const, label: 'Sin avance', className: 'followup-outcome-bars__fill--progress' },
+    { key: 'withoutBudgetExecution' as const, label: 'Sin ejecución presupuestal', className: 'followup-outcome-bars__fill--budget' },
+  ]
+  return (
+    <section className="followup-outcome-bars" aria-labelledby="followup-outcome-bars-title">
+      <div className="followup-dashboard-heading">
+        <span className="followup-eyebrow">Resultados</span>
+        <h4 id="followup-outcome-bars-title">Metas sin avance y sin ejecución</h4>
+      </div>
+      <div className="followup-outcome-bars__legend">
+        {metrics.map((metric) => (
+          <span key={metric.key}>
+            <i className={`followup-chart-legend__swatch ${metric.className}`} />
+            {metric.label}
+          </span>
+        ))}
+      </div>
+      <div className="followup-outcome-bars__rows">
+        {(['2024', '2025'] as FollowupYear[]).map((year) => (
+          <div className="followup-outcome-bars__row" key={year}>
+            <strong>{year}</strong>
+            {metrics.map((metric) => {
+              const value = metric.key === 'withoutProgress' ? summary.withoutProgress[year] : summary.withoutBudgetExecution
+              return (
+                <div className="followup-outcome-bars__item" key={metric.key}>
+                  <span>{metric.label}</span>
+                  <div className="followup-outcome-bars__track" role="img" aria-label={`${year}, ${metric.label}: ${value} de ${total}`}>
+                    <span
+                      className={`followup-outcome-bars__fill ${metric.className}`}
+                      style={{ width: `${total ? (value / total) * 100 : 0}%` }}
+                    />
+                  </div>
+                  <b>{value}</b>
+                </div>
+              )
+            })}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function GeneralData({ records, allFrontCounts }: { records: FollowupRecord[]; allFrontCounts: Record<string, number> }) {
   const summary = calculateMunicipalitySummary(records)
   const percentFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 })
   const threeFrontTotal = records.length
   const total = Object.values(allFrontCounts).reduce((sum, count) => sum + count, 0)
-
-  const yearStats = (year: FollowupYear) => {
-    const programmed = records.filter(
-      (record) => hasNumber(record.years[year].materialProgrammed) && record.years[year].materialProgrammed.value > 0,
-    ).length
-    const withProgress = records.filter(
-      (record) => hasNumber(record.years[year].materialActual) && record.years[year].materialActual.value > 0,
-    ).length
-    return { programmed, withProgress }
-  }
 
   return (
     <section className="followup-meta-chart followup-general-data" aria-labelledby="followup-general-data-title">
@@ -172,64 +284,17 @@ function GeneralData({ records, allFrontCounts }: { records: FollowupRecord[]; a
           incluye los cinco frentes.
         </p>
       </div>
-      <div className="followup-general-data__years">
-        {(['2024', '2025'] as FollowupYear[]).map((year) => {
-          const stats = yearStats(year)
-          return (
-            <section className="followup-general-data__year" key={year} aria-label={`Datos generales ${year}`}>
-              <h4>{year}</h4>
-              <p>
-                <span>Metas programadas</span>
-                <strong>{percentFormat.format(threeFrontTotal ? (stats.programmed / threeFrontTotal) * 100 : 0)}%</strong>
-                <small>
-                  {stats.programmed} de {threeFrontTotal}
-                </small>
-              </p>
-              <p>
-                <span>Metas con avance</span>
-                <strong>{percentFormat.format(threeFrontTotal ? (stats.withProgress / threeFrontTotal) * 100 : 0)}%</strong>
-                <small>
-                  {stats.withProgress} de {threeFrontTotal}
-                </small>
-              </p>
-            </section>
-          )
-        })}
+      <div className="followup-general-data__visuals">
+        <GoalGauge total={total} threeFrontTotal={threeFrontTotal} />
+        <NotProgrammedBars total={threeFrontTotal} counts={summary.notProgrammed} />
+        <MissingOutcomeBars total={threeFrontTotal} summary={summary} />
       </div>
-      <div className="followup-general-data__average">
-        <span>Porcentaje de avance promedio del municipio</span>
-        <strong>{summary.averageProgress === null ? 'Sin dato' : `${percentFormat.format(summary.averageProgress)}%`}</strong>
-      </div>
-      <div className="followup-municipality-dashboard" aria-label="Indicadores generales del municipio">
-        <div>
-          <span>Total de metas</span>
-          <strong>{total}</strong>
+      <div className="followup-general-data__supporting-metrics">
+        <div className="followup-general-data__average">
+          <span>Porcentaje de avance promedio del municipio</span>
+          <strong>{summary.averageProgress === null ? 'Sin dato' : `${percentFormat.format(summary.averageProgress)}%`}</strong>
         </div>
-        <div>
-          <span>Metas en los tres frentes</span>
-          <strong>{threeFrontTotal}</strong>
-        </div>
-        <div>
-          <span>No programadas 2024</span>
-          <strong>{summary.notProgrammed['2024']}</strong>
-        </div>
-        <div>
-          <span>No programadas 2025</span>
-          <strong>{summary.notProgrammed['2025']}</strong>
-        </div>
-        <div>
-          <span>Sin avance 2024</span>
-          <strong>{summary.withoutProgress['2024']}</strong>
-        </div>
-        <div>
-          <span>Sin avance 2025</span>
-          <strong>{summary.withoutProgress['2025']}</strong>
-        </div>
-        <div>
-          <span>Sin ejecución presupuestal</span>
-          <strong>{summary.withoutBudgetExecution}</strong>
-        </div>
-        <div>
+        <div className="followup-general-data__allocation">
           <span>Sin asignación presupuestal</span>
           <strong>{summary.withoutBudgetAllocation}</strong>
         </div>

@@ -20,7 +20,7 @@ export function MunicipalityPlanCard({ municipality, hasData, onViewDetails }: P
         </div>
         <div>
           <h3>{municipality?.nombre ?? 'Selecciona un municipio'}</h3>
-          <p>{municipality ? 'Plan de Desarrollo Municipal 2024–2027' : 'Elige una zona del mapa o una tarjeta.'}</p>
+          <p>{municipality ? 'Plan de Desarrollo Municipal 2024–2027' : 'Elige una zona del mapa.'}</p>
         </div>
       </div>
       <div className="followup-plan-card__meta">

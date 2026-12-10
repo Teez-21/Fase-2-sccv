@@ -301,7 +301,7 @@ h2 {
 }
 .gauge {
   position: relative;
-  margin: 12px -5px 0;
+  margin: 12px -5px 18px;
 }
 .gauge svg {
   display: block;
@@ -338,7 +338,7 @@ h2 {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -7px;
+  bottom: -22px;
   text-align: center;
 }
 .gauge__value strong {
