@@ -28,6 +28,8 @@ export function MunicipalityDetail({ municipality, filters, onClose, embedded = 
   const get = (kind: string, year: number) =>
     selected.find((item) => item.tipoDocumentoKey === kind && item.anio === year) ??
     municipality.records.find((item) => item.tipoDocumentoKey === kind && item.anio === year)
+  const planEjecutadoNoPublicado = municipality.records.some((item) => item.tipoDocumentoKey === 'plan_ejecutado' && item.estado === 0)
+  const showPlanDeliveryNote = municipality.entregoPlanEjecutado && planEjecutadoNoPublicado
   const panelStyle =
     embedded && position
       ? ({ '--detail-accent': accentColor ?? '#008997', left: position.left, top: position.top } as CSSProperties)
@@ -53,14 +55,17 @@ export function MunicipalityDetail({ municipality, filters, onClose, embedded = 
           ×
         </button>
       </div>
-      <p className="detail-panel__intro">Disponibilidad escrita para facilitar la lectura, incluso sin depender del color del mapa.</p>
+      <p className="detail-panel__intro">
+        Disponibilidad pública de los documentos relacionados con la ejecución del Plan de Desarrollo Municipal 2024-2027.
+      </p>
+      {showPlanDeliveryNote && <p className="detail-panel__delivery-note">La alcaldía entregó información sobre los planes de acción</p>}
       <div className="detail-matrix">
         {DOCUMENT_DEFINITIONS.map((definition) => (
           <div className="detail-row" key={definition.key}>
             <div className="detail-row__name">{definition.label}</div>
             {[2024, 2025].map((year) => {
               const record = get(definition.key, year)
-              const label = record?.estado === 1 ? 'Disponible' : record?.estado === 2 ? 'Documento alternativo' : 'No disponible'
+              const label = record?.estado === 1 ? 'Disponible' : record?.estado === 2 ? 'Documento alternativo' : 'No publicada'
               const icon = record?.estado === 1 ? '✓' : record?.estado === 2 ? '◐' : '✗'
               return (
                 <div className={`detail-cell detail-cell--${record?.estado ?? 0}`} key={year}>

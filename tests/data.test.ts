@@ -38,6 +38,23 @@ describe('pipeline de disponibilidad', () => {
     expect(bundle.municipios.map((item) => item.nombre)).toContain('Tabio')
     expect(bundle.municipios.every((item) => item.records.length === 8)).toBe(true)
   })
+
+  it('conserva la confirmación de entrega de planes ejecutados por municipio', () => {
+    const expected: Record<string, boolean> = {
+      '25175': false,
+      '25126': true,
+      '25899': false,
+      '25200': false,
+      '25817': true,
+      '25295': true,
+      '25486': true,
+      '25758': true,
+      '25214': true,
+      '25785': false,
+      '25799': true,
+    }
+    for (const municipality of bundle.municipios) expect(municipality.entregoPlanEjecutado).toBe(expected[municipality.id])
+  })
 })
 
 describe('conteos por filtro', () => {

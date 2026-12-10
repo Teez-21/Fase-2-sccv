@@ -125,6 +125,12 @@ En el detalle, gráficos compararán valores programados y reales por año y una
 
 La columna `Observaciones` se ignora por completo. Los nombres se normalizan y la llave de cada municipio es su código DANE. La geometría fuente está en `data/Municipios_Cundinamarca.geojson`; el pipeline conserva los 11 códigos del estudio y la simplifica.
 
+### Regla de lectura para planes de acción ejecutados
+
+La salida documental conserva en cada municipio el campo `entregoPlanEjecutado`, construido a partir de la columna «Entrego o confirmo la información» entregada para esta actualización. El valor `1` se guarda como `true` y el valor `0` como `false`; la fuente editable principal `data/disponibilidad.xlsx` no se reemplaza.
+
+En el detalle municipal, la tarjeta usa el texto **«Disponibilidad pública de los documentos relacionados con la ejecución del Plan de Desarrollo Municipal 2024-2027.»** como introducción. El estado `0` se presenta como **«No publicada»**. Cuando `entregoPlanEjecutado` es `true` y al menos uno de los planes de acción ejecutados de 2024 o 2025 tiene estado `0`, se muestra debajo del texto introductorio el mensaje exacto **«La alcaldía entregó información sobre los planes de acción»**. Esta regla se limita a los planes ejecutados y distingue la entrega confirmada de la publicación visible en las páginas municipales.
+
 ## Desarrollo y pruebas
 
 ```bash

@@ -7,6 +7,7 @@
       "nombre": "Chía",
       "grupo": 1,
       "categoria": 1,
+      "entregoPlanEjecutado": false,
       "records": [
         {
           "tipoDocumento": "Plan de acción ejecutado",
@@ -63,6 +64,7 @@
       "nombre": "Cajicá",
       "grupo": 1,
       "categoria": 2,
+      "entregoPlanEjecutado": true,
       "records": [
         {
           "tipoDocumento": "Plan de acción ejecutado",
@@ -121,6 +123,7 @@
       "nombre": "Zipaquirá",
       "grupo": 1,
       "categoria": 2,
+      "entregoPlanEjecutado": false,
       "records": [
         {
           "tipoDocumento": "Plan de acción ejecutado",
@@ -177,6 +180,7 @@
       "nombre": "Cogua",
       "grupo": 2,
       "categoria": 5,
+      "entregoPlanEjecutado": false,
       "records": [
         {
           "tipoDocumento": "Plan de acción ejecutado",
@@ -233,6 +237,7 @@
       "nombre": "Tocancipá",
       "grupo": 1,
       "categoria": 2,
+      "entregoPlanEjecutado": true,
       "records": [
         {
           "tipoDocumento": "Plan de acción ejecutado",
@@ -289,6 +294,7 @@
       "nombre": "Gachancipá",
       "grupo": 2,
       "categoria": 5,
+      "entregoPlanEjecutado": true,
       "records": [
         {
           "tipoDocumento": "Plan de acción ejecutado",
@@ -346,6 +352,7 @@
       "nombre": "Nemocón",
       "grupo": 2,
       "categoria": 6,
+      "entregoPlanEjecutado": true,
       "records": [
         {
           "tipoDocumento": "Plan de acción ejecutado",
@@ -402,6 +409,7 @@
       "nombre": "Sopó",
       "grupo": 1,
       "categoria": 3,
+      "entregoPlanEjecutado": true,
       "records": [
         {
           "tipoDocumento": "Plan de acción ejecutado",
@@ -458,6 +466,7 @@
       "nombre": "Cota",
       "grupo": 1,
       "categoria": 2,
+      "entregoPlanEjecutado": true,
       "records": [
         {
           "tipoDocumento": "Plan de acción ejecutado",
@@ -514,6 +523,7 @@
       "nombre": "Tabio",
       "grupo": 2,
       "categoria": 6,
+      "entregoPlanEjecutado": false,
       "records": [
         {
           "tipoDocumento": "Plan de acción ejecutado",
@@ -570,6 +580,7 @@
       "nombre": "Tenjo",
       "grupo": 1,
       "categoria": 3,
+      "entregoPlanEjecutado": true,
       "records": [
         {
           "tipoDocumento": "Plan de acción ejecutado",

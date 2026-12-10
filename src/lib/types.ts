@@ -16,6 +16,7 @@ export interface MunicipalityData {
   nombre: string
   grupo: number
   categoria: number
+  entregoPlanEjecutado: boolean
   records: AvailabilityRecord[]
 }
 

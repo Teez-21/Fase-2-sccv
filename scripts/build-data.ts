@@ -42,6 +42,22 @@ const municipalityDisplayNames: Record<string, string> = {
   '25899': 'Zipaquirá',
 }
 
+// Dato entregado por el usuario: 1 confirma que la alcaldía entregó o confirmó
+// información sobre los planes de acción, aunque todavía no esté publicada.
+const planExecutedDeliveryByMunicipality: Record<string, 0 | 1> = {
+  '25175': 0,
+  '25126': 1,
+  '25899': 0,
+  '25200': 0,
+  '25817': 1,
+  '25295': 1,
+  '25486': 1,
+  '25758': 1,
+  '25214': 1,
+  '25785': 0,
+  '25799': 1,
+}
+
 const documentSpecs = [
   { key: 'plan_ejecutado', tipoDocumento: 'Plan de acción ejecutado', anio: 2024, header: 'plan 2024' },
   { key: 'plan_ejecutado', tipoDocumento: 'Plan de acción ejecutado', anio: 2025, header: 'plan 2025' },
@@ -203,6 +219,15 @@ function validateRecords(records: Array<{ municipalityId: string; estado: number
   }
 }
 
+function validatePlanExecutedDelivery(municipalityIdsInData: Set<string>) {
+  const configuredIds = Object.keys(planExecutedDeliveryByMunicipality)
+  if (configuredIds.length !== 11) fail(`se esperaban 11 valores de entrega de planes ejecutados y se encontraron ${configuredIds.length}`)
+  for (const id of Object.values(municipalityIds)) {
+    if (!municipalityIdsInData.has(id)) continue
+    if (!(id in planExecutedDeliveryByMunicipality)) fail(`falta el valor de entrega de planes ejecutados para ${id}`)
+  }
+}
+
 function build() {
   const rows = readWorkbook()
   const columns = resolveColumns(rows)
@@ -212,6 +237,7 @@ function build() {
     nombre: string
     grupo: number
     categoria: number
+    entregoPlanEjecutado: boolean
     records: Array<{
       tipoDocumento: string
       tipoDocumentoKey: string
@@ -252,10 +278,18 @@ function build() {
       }
     })
 
-    municipalityRows.push({ id, nombre: municipalityDisplayNames[id], grupo, categoria, records })
+    municipalityRows.push({
+      id,
+      nombre: municipalityDisplayNames[id],
+      grupo,
+      categoria,
+      entregoPlanEjecutado: planExecutedDeliveryByMunicipality[id] === 1,
+      records,
+    })
   }
 
   if (seen.size !== 11) fail(`se esperaban 11 municipios y se encontraron ${seen.size}`)
+  validatePlanExecutedDelivery(seen)
   const records = municipalityRows.flatMap((municipality) =>
     municipality.records.map((record) => ({ municipalityId: municipality.id, estado: record.estado })),
   )
