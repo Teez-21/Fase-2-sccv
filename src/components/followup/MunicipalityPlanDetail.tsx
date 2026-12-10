@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import {
   calculateBudgetMetaPercent,
   calculateCumulativePercent,
@@ -12,6 +13,7 @@ import type { MunicipalityData } from '../../lib/types'
 
 const currencyFormat = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 })
 const rateFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 })
+type ChartStyle = CSSProperties & { '--chart-size'?: string }
 const completionLabels = {
   'sin-dato': 'Sin dato',
   'sin-avance': 'Sin avance',
@@ -46,11 +48,42 @@ function hasNumber(cell: DataCell): cell is DataCell & { value: number } {
   return cell.value !== null && Number.isFinite(cell.value) && cell.state === 'value'
 }
 
+function useScrollReveal<T extends HTMLElement>() {
+  const ref = useRef<T | null>(null)
+  const [isVisible, setIsVisible] = useState(false)
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      setIsVisible(true)
+      return
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        setIsVisible(true)
+        observer.disconnect()
+      },
+      { rootMargin: '0px 0px -12% 0px', threshold: 0.15 },
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  return { ref, isVisible }
+}
+
 function MetaComparison({ records }: { records: FollowupRecord[] }) {
   const percentFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 })
   const total = records.length
+  const reveal = useScrollReveal<HTMLElement>()
   return (
-    <section className="followup-meta-chart" aria-labelledby="followup-meta-chart-title">
+    <section
+      className={`followup-meta-chart${reveal.isVisible ? ' is-visible' : ''}`}
+      ref={reveal.ref}
+      aria-labelledby="followup-meta-chart-title"
+    >
       <div className="followup-meta-chart__heading">
         <div>
           <span className="followup-eyebrow">Comparación municipal</span>
@@ -80,7 +113,10 @@ function MetaComparison({ records }: { records: FollowupRecord[] }) {
                   <div className="followup-bar-row" key={bar.label}>
                     <span className="followup-bar-row__label">{bar.label}</span>
                     <div className="followup-bar-row__track" aria-hidden="true">
-                      <span className={`followup-bar-row__fill followup-bar-row__fill--${bar.kind}`} style={{ width: `${bar.rate}%` }} />
+                      <span
+                        className={`followup-bar-row__fill followup-bar-row__fill--${bar.kind}`}
+                        style={{ '--chart-size': `${bar.rate}%` } as ChartStyle}
+                      />
                     </div>
                     <strong className="followup-bar-row__value">
                       {percentFormat.format(bar.rate)}%{' '}
@@ -105,6 +141,7 @@ function MetaComparison({ records }: { records: FollowupRecord[] }) {
 const ALL_FRONT_COLORS = ['#008997', '#fbc809', '#78bcb8', '#e47b50', '#7566a8']
 
 function SemiPie({ counts }: { counts: Record<string, number> }) {
+  const reveal = useScrollReveal<HTMLDivElement>()
   const items = Object.entries(counts)
   const total = items.reduce((sum, [, count]) => sum + count, 0)
   let offset = 0
@@ -127,7 +164,11 @@ function SemiPie({ counts }: { counts: Record<string, number> }) {
     : []
 
   return (
-    <div className="followup-semi-pie" aria-label="Distribución de metas entre los cinco frentes temáticos">
+    <div
+      className={`followup-semi-pie${reveal.isVisible ? ' is-visible' : ''}`}
+      ref={reveal.ref}
+      aria-label="Distribución de metas entre los cinco frentes temáticos"
+    >
       <svg viewBox="0 0 200 108" role="img" aria-hidden="true">
         {paths.map((item) => (
           <g className="followup-semi-pie__segment" key={item.front} tabIndex={0}>
@@ -169,17 +210,34 @@ function halfDonutPath(radius: number, progress = 1): string {
 
 function GoalGauge({ total, threeFrontTotal }: { total: number; threeFrontTotal: number }) {
   const proportion = total ? threeFrontTotal / total : 0
+  const reveal = useScrollReveal<HTMLElement>()
   return (
-    <section className="followup-goal-gauge" aria-labelledby="followup-goal-gauge-title">
+    <section
+      className={`followup-goal-gauge${reveal.isVisible ? ' is-visible' : ''}`}
+      ref={reveal.ref}
+      aria-labelledby="followup-goal-gauge-title"
+    >
       <div className="followup-dashboard-heading">
         <span className="followup-eyebrow">Cobertura de metas</span>
         <h4 id="followup-goal-gauge-title">Total y tres frentes</h4>
       </div>
       <svg viewBox="0 0 200 116" role="img" aria-label={`${total} metas totales y ${threeFrontTotal} metas en los tres frentes`}>
-        <path className="followup-goal-gauge__arc followup-goal-gauge__arc--total" d={halfDonutPath(78)}>
+        <path
+          className="followup-goal-gauge__arc followup-goal-gauge__arc--total"
+          d={halfDonutPath(78)}
+          pathLength={1}
+          strokeDasharray="1"
+          strokeDashoffset="1"
+        >
           <title>Total de metas: 100%</title>
         </path>
-        <path className="followup-goal-gauge__arc followup-goal-gauge__arc--three-fronts" d={halfDonutPath(59, proportion)}>
+        <path
+          className="followup-goal-gauge__arc followup-goal-gauge__arc--three-fronts"
+          d={halfDonutPath(59, proportion)}
+          pathLength={1}
+          strokeDasharray="1"
+          strokeDashoffset="1"
+        >
           <title>Metas en los tres frentes: {rateFormat.format(proportion * 100)}%</title>
         </path>
       </svg>
@@ -198,8 +256,13 @@ function GoalGauge({ total, threeFrontTotal }: { total: number; threeFrontTotal:
 }
 
 function NotProgrammedBars({ total, counts }: { total: number; counts: Record<FollowupYear, number> }) {
+  const reveal = useScrollReveal<HTMLElement>()
   return (
-    <section className="followup-stacked-bars" aria-labelledby="followup-not-programmed-title">
+    <section
+      className={`followup-stacked-bars${reveal.isVisible ? ' is-visible' : ''}`}
+      ref={reveal.ref}
+      aria-labelledby="followup-not-programmed-title"
+    >
       <div className="followup-dashboard-heading">
         <span className="followup-eyebrow">Programación</span>
         <h4 id="followup-not-programmed-title">Metas no programadas</h4>
@@ -220,11 +283,11 @@ function NotProgrammedBars({ total, counts }: { total: number; counts: Record<Fo
               >
                 <span
                   className="followup-stacked-bars__segment followup-stacked-bars__segment--missing"
-                  style={{ height: `${total ? (missing / total) * 100 : 0}%` }}
+                  style={{ '--chart-size': `${total ? (missing / total) * 100 : 0}%` } as ChartStyle}
                 />
                 <span
                   className="followup-stacked-bars__segment followup-stacked-bars__segment--remaining"
-                  style={{ height: `${total ? (remaining / total) * 100 : 0}%` }}
+                  style={{ '--chart-size': `${total ? (remaining / total) * 100 : 0}%` } as ChartStyle}
                 />
                 <span className="followup-stacked-bars__percentage">{total ? rateFormat.format((missing / total) * 100) : 0}%</span>
               </div>
@@ -247,19 +310,36 @@ function NotProgrammedBars({ total, counts }: { total: number; counts: Record<Fo
   )
 }
 
-function MissingOutcomeBars({ total, summary }: { total: number; summary: ReturnType<typeof calculateMunicipalitySummary> }) {
+const budgetUnavailableMessage = 'La información de ejecución presupuestal para este municipio no esta disponible'
+
+function MissingOutcomeBars({
+  total,
+  summary,
+  budgetUnavailable,
+}: {
+  total: number
+  summary: ReturnType<typeof calculateMunicipalitySummary>
+  budgetUnavailable: boolean
+}) {
+  const reveal = useScrollReveal<HTMLElement>()
   const metrics = [
     { key: 'withoutProgress' as const, label: 'Sin avance', className: 'followup-outcome-bars__fill--progress' },
     { key: 'withoutBudgetExecution' as const, label: 'Sin ejecución presupuestal', className: 'followup-outcome-bars__fill--budget' },
   ]
+  const displayedMetrics = budgetUnavailable ? metrics.slice(0, 1) : metrics
   return (
-    <section className="followup-outcome-bars" aria-labelledby="followup-outcome-bars-title">
+    <section
+      className={`followup-outcome-bars${reveal.isVisible ? ' is-visible' : ''}`}
+      ref={reveal.ref}
+      aria-labelledby="followup-outcome-bars-title"
+    >
       <div className="followup-dashboard-heading">
         <span className="followup-eyebrow">Resultados</span>
         <h4 id="followup-outcome-bars-title">Metas sin avance y sin ejecución</h4>
       </div>
+      {budgetUnavailable && <p className="followup-budget-unavailable-message">{budgetUnavailableMessage}</p>}
       <div className="followup-outcome-bars__legend">
-        {metrics.map((metric) => (
+        {displayedMetrics.map((metric) => (
           <span key={metric.key}>
             <i className={`followup-chart-legend__swatch ${metric.className}`} />
             {metric.label}
@@ -270,7 +350,7 @@ function MissingOutcomeBars({ total, summary }: { total: number; summary: Return
         {(['2024', '2025'] as FollowupYear[]).map((year) => (
           <div className="followup-outcome-bars__row" key={year}>
             <strong>{year}</strong>
-            {metrics.map((metric) => {
+            {displayedMetrics.map((metric) => {
               const value = metric.key === 'withoutProgress' ? summary.withoutProgress[year] : summary.withoutBudgetExecution
               return (
                 <div className="followup-outcome-bars__item" key={metric.key}>
@@ -283,7 +363,7 @@ function MissingOutcomeBars({ total, summary }: { total: number; summary: Return
                   >
                     <span
                       className={`followup-outcome-bars__fill ${metric.className}`}
-                      style={{ width: `${total ? (value / total) * 100 : 0}%` }}
+                      style={{ '--chart-size': `${total ? (value / total) * 100 : 0}%` } as ChartStyle}
                     />
                     <span className="followup-outcome-bars__percentage">{total ? rateFormat.format((value / total) * 100) : 0}%</span>
                   </div>
@@ -303,6 +383,7 @@ function GeneralData({ records, allFrontCounts }: { records: FollowupRecord[]; a
   const percentFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 })
   const threeFrontTotal = records.length
   const total = Object.values(allFrontCounts).reduce((sum, count) => sum + count, 0)
+  const budgetUnavailable = records.length > 0 && summary.withoutBudgetAllocation === records.length
 
   return (
     <section className="followup-meta-chart followup-general-data" aria-labelledby="followup-general-data-title">
@@ -325,7 +406,7 @@ function GeneralData({ records, allFrontCounts }: { records: FollowupRecord[]; a
           <SemiPie counts={allFrontCounts} />
         </div>
         <NotProgrammedBars total={threeFrontTotal} counts={summary.notProgrammed} />
-        <MissingOutcomeBars total={threeFrontTotal} summary={summary} />
+        <MissingOutcomeBars total={threeFrontTotal} summary={summary} budgetUnavailable={budgetUnavailable} />
         <GoalGauge total={total} threeFrontTotal={threeFrontTotal} />
       </div>
       <div className="followup-general-data__supporting-metrics">
@@ -354,10 +435,22 @@ function AnnualMaterialCell({ record, year }: { record: FollowupRecord; year: Fo
   )
 }
 
-function AnnualBudgetCell({ record, year }: { record: FollowupRecord; year: FollowupYear }) {
+function AnnualBudgetCell({
+  record,
+  year,
+  municipalityBudgetUnavailable,
+}: {
+  record: FollowupRecord
+  year: FollowupYear
+  municipalityBudgetUnavailable: boolean
+}) {
   const annual = record.years[year]
   const ratio = calculateBudgetMetaPercent(annual.budgetProgrammed, annual.budgetExecuted)
   const budgetUnavailable = annual.budgetProgrammed.value === null && annual.budgetExecuted.value === null
+
+  if (municipalityBudgetUnavailable) {
+    return <div className="followup-table-cell followup-budget-unavailable-message">{budgetUnavailableMessage}</div>
+  }
 
   if (budgetUnavailable) {
     return <div className="followup-table-cell">Los datos de Presupuesto no están disponibles en este momento.</div>
@@ -414,6 +507,8 @@ export function MunicipalityPlanDetail({ municipality, records, allFrontCounts, 
       ),
     [frontRecords, normalizedQuery],
   )
+  const municipalityBudgetUnavailable =
+    records.length > 0 && calculateMunicipalitySummary(records).withoutBudgetAllocation === records.length
   useEffect(() => setVisibleCount(40), [front, query])
 
   return (
@@ -510,10 +605,10 @@ export function MunicipalityPlanDetail({ municipality, records, allFrontCounts, 
                       <AnnualMaterialCell record={record} year="2025" />
                     </td>
                     <td>
-                      <AnnualBudgetCell record={record} year="2024" />
+                      <AnnualBudgetCell record={record} year="2024" municipalityBudgetUnavailable={municipalityBudgetUnavailable} />
                     </td>
                     <td>
-                      <AnnualBudgetCell record={record} year="2025" />
+                      <AnnualBudgetCell record={record} year="2025" municipalityBudgetUnavailable={municipalityBudgetUnavailable} />
                     </td>
                   </tr>
                 ))}

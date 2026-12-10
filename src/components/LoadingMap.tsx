@@ -22,16 +22,12 @@ const projection = geoMercator().fitExtent(
 )
 const path = geoPath(projection)
 
-export function LoadingMap({ visible }: { visible: boolean }) {
+export function LoadingMap({ visible, label = 'Cargando mapa' }: { visible: boolean; label?: string }) {
   const clipPathId = `loading-map-rise-${useId().replace(/:/g, '')}`
 
   return (
     <div className={`loading-screen${visible ? '' : ' loading-screen--hidden'}`} aria-hidden={!visible}>
-      <div
-        className="loading-map"
-        role={visible ? 'status' : undefined}
-        aria-label={visible ? 'Cargando mapa de Sabana Centro' : undefined}
-      >
+      <div className="loading-map" role={visible ? 'status' : undefined} aria-label={visible ? label : undefined}>
         <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
           <defs>
             <clipPath id={clipPathId}>
@@ -49,7 +45,7 @@ export function LoadingMap({ visible }: { visible: boolean }) {
             ))}
           </g>
         </svg>
-        <span>Cargando mapa</span>
+        <span>{label}</span>
       </div>
     </div>
   )

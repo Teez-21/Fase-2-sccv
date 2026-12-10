@@ -156,7 +156,7 @@ export function FollowupDashboard() {
                   onBack={() => navigate({ municipalityId: route.municipalityId, view: 'map' }, 'push')}
                 />
               ) : detailLoading ? (
-                <LoadingMap visible />
+                <LoadingMap visible label="Cargando datos" />
               ) : (
                 <section id="followup-map-section" className="followup-map-section" aria-labelledby="followup-map-title">
                   <div className="followup-map-section__heading">

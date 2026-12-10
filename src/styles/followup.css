@@ -205,6 +205,14 @@
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
 }
+.followup-indicator__value--unavailable {
+  color: #4d5b5d !important;
+  font-family: Roboto, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
 .followup-indicator--budget .followup-indicator__value {
   color: #715e00;
 }
@@ -671,11 +679,19 @@
   fill: none;
   stroke-linecap: round;
   stroke-width: 12;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
   transform-box: fill-box;
   transform-origin: center;
   transition:
     transform 180ms ease,
     filter 180ms ease;
+}
+.followup-goal-gauge.is-visible .followup-goal-gauge__arc {
+  animation: followup-gauge-draw 900ms cubic-bezier(0.2, 0.75, 0.25, 1) forwards;
+}
+.followup-goal-gauge__arc--three-fronts {
+  animation-delay: 160ms;
 }
 .followup-goal-gauge__arc:hover,
 .followup-goal-gauge__arc:focus-visible {
@@ -766,13 +782,20 @@
 }
 .followup-stacked-bars__segment {
   width: 100%;
+  height: 0;
   transition: filter 180ms ease;
+}
+.followup-stacked-bars.is-visible .followup-stacked-bars__segment {
+  animation: followup-bar-grow-vertical 700ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.followup-stacked-bars.is-visible .followup-stacked-bars__segment--remaining {
+  animation-delay: 120ms;
 }
 .followup-stacked-bars__segment--missing {
   background: var(--yellow);
 }
 .followup-stacked-bars__segment--remaining {
-  background: #b9dcd8;
+  background: #fff2b8;
 }
 .followup-stacked-bars__percentage {
   position: absolute;
@@ -812,10 +835,17 @@
   background: var(--yellow);
 }
 .followup-chart-legend__swatch--remaining {
-  background: #b9dcd8;
+  background: #fff2b8;
 }
 .followup-outcome-bars__legend {
   margin-top: 12px;
+}
+.followup-budget-unavailable-message {
+  margin: 12px 0 0;
+  color: #4d5b5d;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.45;
 }
 .followup-outcome-bars__fill--progress {
   background: var(--teal);
@@ -859,10 +889,14 @@
 }
 .followup-outcome-bars__fill {
   display: block;
+  width: 0;
   height: 100%;
   min-width: 0;
   border-radius: inherit;
   transition: filter 180ms ease;
+}
+.followup-outcome-bars.is-visible .followup-outcome-bars__fill {
+  animation: followup-bar-grow-horizontal 700ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 .followup-outcome-bars__track:hover .followup-outcome-bars__fill,
 .followup-outcome-bars__track:focus-visible .followup-outcome-bars__fill {
@@ -913,14 +947,16 @@
 }
 .followup-general-distribution {
   grid-area: distribution;
+  align-self: stretch;
   display: grid;
   align-content: start;
   gap: 7px;
-  margin-top: 14px;
+  margin-top: 0;
   padding: 15px;
   border: 1px solid #e1e9e7;
   border-radius: 14px;
   background: #fbfcfa;
+  min-height: 100%;
   color: #657879;
   font-size: 0.64rem;
   line-height: 1.35;
@@ -953,6 +989,21 @@
   transition:
     transform 180ms ease,
     filter 180ms ease;
+}
+.followup-semi-pie.is-visible .followup-semi-pie__segment {
+  animation: followup-semi-pie-fill 760ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.followup-semi-pie__segment:nth-child(2) {
+  animation-delay: 100ms;
+}
+.followup-semi-pie__segment:nth-child(3) {
+  animation-delay: 200ms;
+}
+.followup-semi-pie__segment:nth-child(4) {
+  animation-delay: 300ms;
+}
+.followup-semi-pie__segment:nth-child(5) {
+  animation-delay: 400ms;
 }
 .followup-semi-pie__segment:hover,
 .followup-semi-pie__segment:focus-visible {
@@ -1035,10 +1086,14 @@
 }
 .followup-bar-row__fill {
   display: block;
+  width: 0;
   height: 100%;
   min-width: 0;
   border-radius: inherit;
   transition: width 260ms ease;
+}
+.followup-meta-chart.is-visible .followup-bar-row__fill {
+  animation: followup-bar-grow-horizontal 700ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 .followup-bar-row__fill--planned {
   background: #78bcb8;
@@ -1514,6 +1569,37 @@
     font-size: 2.15rem;
   }
 }
+@keyframes followup-gauge-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes followup-bar-grow-vertical {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--chart-size);
+  }
+}
+@keyframes followup-bar-grow-horizontal {
+  from {
+    width: 0;
+  }
+  to {
+    width: var(--chart-size);
+  }
+}
+@keyframes followup-semi-pie-fill {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .followup-indicator,
   .followup-map__municipality,
@@ -1522,6 +1608,12 @@
   .followup-back-button,
   .followup-bar-row__fill {
     transition: none;
+  }
+  .followup-goal-gauge__arc,
+  .followup-stacked-bars__segment,
+  .followup-outcome-bars__fill,
+  .followup-semi-pie__segment {
+    animation: none;
   }
   .followup-plan-card,
   .followup-detail {

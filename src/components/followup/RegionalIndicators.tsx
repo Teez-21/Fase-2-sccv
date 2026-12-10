@@ -1,10 +1,11 @@
-import { calculateRegionalBudget, calculateRegionalMaterial } from '../../lib/followup-metrics'
+import { calculateMunicipalitySummary, calculateRegionalBudget, calculateRegionalMaterial } from '../../lib/followup-metrics'
 import type { FollowupRecord } from '../../lib/followup-types'
 
 const percentFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 })
 const coverageFormat = new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits: 0 })
 const numberFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 })
 const currencyFormat = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 })
+const budgetUnavailableMessage = 'La información de ejecución presupuestal para este municipio no esta disponible'
 
 function percent(value: number | null): string {
   return value === null ? 'Sin dato' : `${percentFormat.format(value)}%`
@@ -18,6 +19,7 @@ function IndicatorCard({
   coverage,
   note,
   tone,
+  unavailable = false,
 }: {
   title: string
   value: string
@@ -26,6 +28,7 @@ function IndicatorCard({
   coverage: number
   note: string
   tone: 'material' | 'budget'
+  unavailable?: boolean
 }) {
   return (
     <article className={`followup-indicator followup-indicator--${tone}`} aria-label={`${title}: ${value}`}>
@@ -34,8 +37,8 @@ function IndicatorCard({
         <span className="followup-indicator__year">{title.slice(-4)}</span>
       </div>
       <h3>{title}</h3>
-      <p className="followup-indicator__value" aria-live="polite">
-        {value}
+      <p className={`followup-indicator__value${unavailable ? ' followup-indicator__value--unavailable' : ''}`} aria-live="polite">
+        {unavailable ? budgetUnavailableMessage : value}
       </p>
       <p className="followup-indicator__coverage">
         {numberFormat.format(included)} de {numberFormat.format(total)} metas incluidas · Cobertura {coverageFormat.format(coverage)}
@@ -50,6 +53,7 @@ export function RegionalIndicators({ records, scopeLabel }: { records: FollowupR
   const material2025 = calculateRegionalMaterial(records, '2025')
   const budget2024 = calculateRegionalBudget(records, '2024')
   const budget2025 = calculateRegionalBudget(records, '2025')
+  const budgetUnavailable = records.length > 0 && calculateMunicipalitySummary(records).withoutBudgetAllocation === records.length
   const materialNote = (metric: typeof material2024) =>
     `No programadas: ${numberFormat.format(metric.notProgrammedCount)} · Sin programación: ${numberFormat.format(metric.missingProgramCount)} · Sin avance real válido: ${numberFormat.format(metric.missingActualCount)}`
   const budgetNote = (metric: typeof budget2024) =>
@@ -91,6 +95,7 @@ export function RegionalIndicators({ records, scopeLabel }: { records: FollowupR
           coverage={budget2024.coverage}
           note={budgetNote(budget2024)}
           tone="budget"
+          unavailable={budgetUnavailable}
         />
         <IndicatorCard
           title="Ejecución presupuestal 2025"
@@ -100,6 +105,7 @@ export function RegionalIndicators({ records, scopeLabel }: { records: FollowupR
           coverage={budget2025.coverage}
           note={budgetNote(budget2025)}
           tone="budget"
+          unavailable={budgetUnavailable}
         />
       </div>
     </section>

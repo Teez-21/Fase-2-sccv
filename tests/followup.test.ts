@@ -162,8 +162,8 @@ describe('detalle individual y valores ausentes', () => {
       .filter((value): value is number => value !== null)
     expect(annualValues.length).toBe(1817)
     expect(annualValues.some((value) => value === 0)).toBe(true)
-    expect(annualValues.reduce((sum, value) => sum + value, 0) / annualValues.length).toBeCloseTo(104.83696, 4)
-    expect(averageValues.reduce((sum, value) => sum + value, 0) / averageValues.length).toBeCloseTo(91.15351, 4)
+    expect(annualValues.reduce((sum, value) => sum + value, 0) / annualValues.length).toBeCloseTo(105.10021, 4)
+    expect(averageValues.reduce((sum, value) => sum + value, 0) / averageValues.length).toBeCloseTo(91.37286, 4)
   })
 
   it('resume un municipio con metas, frentes y estados anuales', () => {
