@@ -65,10 +65,22 @@ export function MunicipalityDetail({ municipality, filters, onClose, embedded = 
             <div className="detail-row__name">{definition.label}</div>
             {[2024, 2025].map((year) => {
               const record = get(definition.key, year)
-              const label = record?.estado === 1 ? 'Disponible' : record?.estado === 2 ? 'Documento alternativo' : 'No publicada'
+              const providedButNotPublished =
+                definition.key === 'plan_ejecutado' && record?.estado === 0 && municipality.entregoPlanEjecutado
+              const label =
+                record?.estado === 1
+                  ? 'Disponible'
+                  : record?.estado === 2
+                    ? 'Documento alternativo'
+                    : providedButNotPublished
+                      ? 'No publicada, pero provista por la alcaldía'
+                      : 'No publicada'
               const icon = record?.estado === 1 ? '✓' : record?.estado === 2 ? '◐' : '✗'
               return (
-                <div className={`detail-cell detail-cell--${record?.estado ?? 0}`} key={year}>
+                <div
+                  className={`detail-cell detail-cell--${record?.estado ?? 0}${providedButNotPublished ? ' detail-cell--provided' : ''}`}
+                  key={year}
+                >
                   <span className="detail-cell__year">{year}</span>
                   <strong>
                     {icon} {label}
