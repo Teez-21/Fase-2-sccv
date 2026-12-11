@@ -469,9 +469,28 @@ function BudgetByFrontChart({ records, kind }: { records: FollowupRecord[]; kind
                   const x = 50 + index * 100
                   const y = 135 - ((row.average ?? 0) / averageMaximum) * 120
                   return (
-                    <circle key={row.front} cx={x} cy={y} r="4">
-                      <title>{`${row.front}: promedio ${currencyFormat.format(row.average ?? 0)} por meta`}</title>
-                    </circle>
+                    <g className="followup-budget-chart__average-point-group" key={row.front}>
+                      <circle
+                        className="followup-budget-chart__average-point"
+                        cx={x}
+                        cy={y}
+                        r="4"
+                        tabIndex={0}
+                        role="img"
+                        aria-label={`${row.front}: promedio ${currencyFormat.format(row.average ?? 0)} por meta`}
+                      >
+                        <title>{`${row.front}: promedio ${currencyFormat.format(row.average ?? 0)} por meta`}</title>
+                      </circle>
+                      <g className="followup-budget-chart__average-tooltip" aria-hidden="true">
+                        <rect x={x - 54} y={Math.max(3, y - 35)} width="108" height="27" rx="5" />
+                        <text x={x} y={Math.max(14, y - 21)} textAnchor="middle">
+                          Promedio por meta
+                        </text>
+                        <text className="followup-budget-chart__average-tooltip-value" x={x} y={Math.max(25, y - 10)} textAnchor="middle">
+                          {currencyFormat.format(row.average ?? 0)}
+                        </text>
+                      </g>
+                    </g>
                   )
                 })}
               </svg>
@@ -480,8 +499,8 @@ function BudgetByFrontChart({ records, kind }: { records: FollowupRecord[]; kind
         ))}
       </div>
       <p className="followup-dashboard-caption">
-        La línea naranja muestra el promedio de presupuesto {label} por meta en cada frente; sus puntos permiten comparar dónde se gasta más
-        y menos en promedio.
+        La línea amarilla muestra el promedio de presupuesto {label} por meta en cada frente; sus puntos permiten comparar dónde se gasta
+        más y menos en promedio.
       </p>
     </section>
   )

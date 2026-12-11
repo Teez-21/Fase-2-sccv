@@ -806,6 +806,50 @@
   stroke-width: 3;
   vector-effect: non-scaling-stroke;
 }
+.followup-budget-chart__average-point {
+  cursor: help;
+  pointer-events: auto;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 160ms ease,
+    filter 160ms ease;
+}
+.followup-budget-chart__average-point:hover,
+.followup-budget-chart__average-point:focus-visible {
+  filter: brightness(0.82);
+  outline: none;
+  transform: scale(1.45);
+}
+.followup-budget-chart__average-tooltip {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 160ms ease,
+    visibility 160ms ease;
+}
+.followup-budget-chart__average-point-group:hover .followup-budget-chart__average-tooltip,
+.followup-budget-chart__average-point-group:focus-within .followup-budget-chart__average-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+.followup-budget-chart__average-tooltip rect {
+  fill: #315a5b;
+  stroke: var(--yellow);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.followup-budget-chart__average-tooltip text {
+  fill: #fffdf8;
+  font-size: 7px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.followup-budget-chart__average-tooltip-value {
+  fill: var(--yellow) !important;
+  font-size: 8px !important;
+}
 .followup-goal-gauge,
 .followup-stacked-bars,
 .followup-outcome-bars {
