@@ -794,7 +794,7 @@
 }
 .followup-budget-chart__average-line polyline {
   fill: none;
-  stroke: #e47b50;
+  stroke: var(--yellow);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -802,7 +802,7 @@
 }
 .followup-budget-chart__average-line circle {
   fill: #fffdf8;
-  stroke: #e47b50;
+  stroke: var(--yellow);
   stroke-width: 3;
   vector-effect: non-scaling-stroke;
 }

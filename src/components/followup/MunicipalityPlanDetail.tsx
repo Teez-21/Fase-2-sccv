@@ -421,7 +421,7 @@ function BudgetByFrontChart({ records, kind }: { records: FollowupRecord[]; kind
       const frontRecords = records.filter((record) => record.front === front)
       const cells = frontRecords.map((record) => record.years[year][valueKey]).filter(hasNumber)
       const total = cells.reduce((sum, cell) => sum + cell.value, 0)
-      return { front, total, count: cells.length, average: cells.length ? total / cells.length : null }
+      return { front, total, count: frontRecords.length, average: frontRecords.length ? total / frontRecords.length : null }
     })
     const maximum = Math.max(...rows.map((row) => row.total), 1)
     return { year, rows, maximum }
