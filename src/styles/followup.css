@@ -640,6 +640,175 @@
   gap: 16px;
   margin-top: 2px;
 }
+.followup-general-data__visuals--overview {
+  grid-template-areas:
+    'distribution strategic'
+    'responsible responsible';
+}
+.followup-general-data__visuals--overview .followup-general-distribution:nth-child(2) {
+  grid-area: strategic;
+}
+.followup-general-data__visuals--overview .followup-responsible-bars {
+  grid-area: responsible;
+}
+.followup-progress-data > .followup-meta-chart {
+  margin: 0 0 16px;
+  padding: 16px;
+  box-shadow: none;
+}
+.followup-progress-data > .followup-general-data__visuals {
+  grid-template-areas:
+    'stacked outcome'
+    'gauge gauge'
+    'budget-executed budget-programmed';
+}
+.followup-progress-data .followup-budget-chart--executed {
+  grid-area: budget-executed;
+}
+.followup-progress-data .followup-budget-chart--programmed {
+  grid-area: budget-programmed;
+}
+.followup-responsible-bars,
+.followup-budget-chart {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e1e9e7;
+  border-radius: 15px;
+  background: #fbfcfa;
+}
+.followup-responsible-bars__list {
+  display: grid;
+  gap: 9px;
+  margin-top: 14px;
+}
+.followup-responsible-bars__row {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.8fr) minmax(80px, 1.5fr) 28px;
+  gap: 8px;
+  align-items: center;
+  color: #657879;
+  font-size: 0.65rem;
+}
+.followup-responsible-bars__row > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.followup-responsible-bars__track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #eaf0ee;
+}
+.followup-responsible-bars__track > span {
+  display: block;
+  width: var(--chart-size);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--teal);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.followup-responsible-bars.is-visible .followup-responsible-bars__track > span {
+  animation: followup-bar-grow-horizontal 700ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.followup-responsible-bars__row strong {
+  color: #315a5b;
+  font-family: Lato, sans-serif;
+  text-align: right;
+}
+.followup-budget-chart__years {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.followup-budget-chart__year {
+  min-width: 0;
+  color: #657879;
+  font-size: 0.68rem;
+}
+.followup-budget-chart__year > strong {
+  display: block;
+  margin-bottom: 7px;
+  color: #315a5b;
+  font-family: Lato, sans-serif;
+  font-size: 0.86rem;
+}
+.followup-budget-chart__plot {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  align-items: end;
+  height: 190px;
+  padding: 10px 6px 0;
+  border-bottom: 1px solid #dce7e3;
+}
+.followup-budget-chart__bar-column {
+  display: grid;
+  grid-template-rows: 140px auto auto;
+  min-width: 0;
+  gap: 4px;
+  align-items: end;
+  text-align: center;
+}
+.followup-budget-chart__bar-track {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  height: 140px;
+}
+.followup-budget-chart__bar {
+  display: block;
+  width: min(34px, 75%);
+  height: var(--chart-size);
+  min-height: 2px;
+  border-radius: 7px 7px 2px 2px;
+  background: var(--teal);
+  transform-origin: bottom;
+  transform: scaleY(0);
+}
+.followup-budget-chart--programmed .followup-budget-chart__bar {
+  background: var(--yellow);
+}
+.followup-budget-chart.is-visible .followup-budget-chart__bar {
+  animation: followup-bar-grow-vertical 700ms cubic-bezier(0.2, 0.75, 0.25, 1) var(--bar-delay) both;
+}
+.followup-budget-chart__bar-value {
+  overflow-wrap: anywhere;
+  color: #315a5b;
+  font-size: 0.56rem;
+  font-variant-numeric: tabular-nums;
+}
+.followup-budget-chart__bar-label {
+  min-height: 2.5em;
+  overflow: hidden;
+  color: #657879;
+  font-size: 0.55rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+}
+.followup-budget-chart__average-line {
+  position: absolute;
+  right: 4px;
+  left: 4px;
+  z-index: 2;
+  border-top: 2px dashed #e47b50;
+  pointer-events: none;
+}
+.followup-budget-chart__average-line span {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: #fffdf8;
+  color: #a25335;
+  font-size: 0.53rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
 .followup-goal-gauge,
 .followup-stacked-bars,
 .followup-outcome-bars {
@@ -1524,7 +1693,18 @@
       'distribution'
       'stacked'
       'outcome'
-      'gauge';
+      'gauge'
+      'budget-executed'
+      'budget-programmed';
+    grid-template-columns: 1fr;
+  }
+  .followup-general-data__visuals--overview {
+    grid-template-areas:
+      'distribution'
+      'strategic'
+      'responsible';
+  }
+  .followup-budget-chart__years {
     grid-template-columns: 1fr;
   }
   .followup-general-data__supporting-metrics {

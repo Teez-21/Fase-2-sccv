@@ -44,6 +44,8 @@ function record(
     municipalityName: 'Cajicá',
     metaNumber: id,
     front,
+    strategicLine: 'Línea estratégica de prueba',
+    responsibleSector: 'Sector de prueba',
     product: `Meta ${id}`,
     indicator: null,
     unit: 'Número',

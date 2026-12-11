@@ -172,6 +172,8 @@ function build() {
     'porcentaje de avance',
     'porcentaje de avance 2025',
     'porcentaje de avance promedio',
+    'linea estrategica',
+    'responsable agrupado',
     'presupuesto programado 2024',
     'presupuesto ejecutado 2024',
     'porcentaje de avance presupuestal 2024',
@@ -257,6 +259,8 @@ function build() {
     const materialRate2024 = sourceCell(sheet, row, column('Porcentaje de avance'))
     const materialRate2025 = sourceCell(sheet, row, column('Porcentaje de avance 2025'))
     const materialAverageRate = sourceCell(sheet, row, column('Porcentaje de avance promedio'))
+    const strategicLine = sourceCell(sheet, row, column('Linea Estratégica')).formatted.trim()
+    const responsibleSector = sourceCell(sheet, row, column('Responsable Agrupado')).formatted.trim()
     const budgetProgrammed2024 = sourceCell(sheet, row, column('Presupuesto programado 2024'))
     const budgetExecuted2024 = sourceCell(sheet, row, column('Presupuesto ejecutado 2024'))
     const budgetRate2024 = sourceCell(sheet, row, column('Porcentaje de avance presupuestal 2024'))
@@ -277,6 +281,8 @@ function build() {
       municipalityName: municipality.nombre,
       metaNumber: baseYear && !/^n\/?a$/i.test(baseYear) ? baseYear : null,
       front,
+      strategicLine: strategicLine || null,
+      responsibleSector: responsibleSector || null,
       product,
       indicator: indicator || null,
       unit: unit || null,

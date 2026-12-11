@@ -31,6 +31,8 @@ export interface FollowupRecord {
   municipalityName: string
   metaNumber: string | null
   front: StudyFront
+  strategicLine: string | null
+  responsibleSector: string | null
   product: string
   indicator: string | null
   unit: string | null

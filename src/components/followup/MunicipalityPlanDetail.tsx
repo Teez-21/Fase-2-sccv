@@ -87,7 +87,7 @@ function MetaComparison({ records }: { records: FollowupRecord[] }) {
       <div className="followup-meta-chart__heading">
         <div>
           <span className="followup-eyebrow">Comparación municipal</span>
-          <h3 id="followup-meta-chart-title">Avance de las metas</h3>
+          <h3 id="followup-meta-chart-title">Metas programadas y con avance</h3>
         </div>
         <p>Porcentaje de metas programadas y metas con avance real sobre el total de metas evaluadas.</p>
       </div>
@@ -140,7 +140,7 @@ function MetaComparison({ records }: { records: FollowupRecord[] }) {
 
 const ALL_FRONT_COLORS = ['#008997', '#fbc809', '#78bcb8', '#e47b50', '#7566a8']
 
-function SemiPie({ counts }: { counts: Record<string, number> }) {
+function SemiPie({ counts, ariaLabel }: { counts: Record<string, number>; ariaLabel: string }) {
   const reveal = useScrollReveal<HTMLDivElement>()
   const items = Object.entries(counts)
   const total = items.reduce((sum, [, count]) => sum + count, 0)
@@ -164,11 +164,7 @@ function SemiPie({ counts }: { counts: Record<string, number> }) {
     : []
 
   return (
-    <div
-      className={`followup-semi-pie${reveal.isVisible ? ' is-visible' : ''}`}
-      ref={reveal.ref}
-      aria-label="Distribución de metas entre los cinco frentes temáticos"
-    >
+    <div className={`followup-semi-pie${reveal.isVisible ? ' is-visible' : ''}`} ref={reveal.ref} aria-label={ariaLabel}>
       <svg viewBox="0 0 200 108" role="img" aria-hidden="true">
         {paths.map((item) => (
           <g className="followup-semi-pie__segment" key={item.front} tabIndex={0}>
@@ -198,6 +194,43 @@ function SemiPie({ counts }: { counts: Record<string, number> }) {
         ))}
       </div>
     </div>
+  )
+}
+
+function countRecordField(records: FollowupRecord[], field: 'strategicLine' | 'responsibleSector') {
+  return records.reduce<Record<string, number>>((counts, record) => {
+    const value = record[field]?.trim() || 'Sin dato'
+    counts[value] = (counts[value] ?? 0) + 1
+    return counts
+  }, {})
+}
+
+function ResponsibleBars({ records }: { records: FollowupRecord[] }) {
+  const reveal = useScrollReveal<HTMLElement>()
+  const items = Object.entries(countRecordField(records, 'responsibleSector')).sort((a, b) => b[1] - a[1])
+  const maximum = Math.max(...items.map(([, count]) => count), 1)
+  return (
+    <section
+      className={`followup-responsible-bars${reveal.isVisible ? ' is-visible' : ''}`}
+      ref={reveal.ref}
+      aria-labelledby="followup-responsible-bars-title"
+    >
+      <div className="followup-dashboard-heading">
+        <span className="followup-eyebrow">Responsabilidad</span>
+        <h4 id="followup-responsible-bars-title">Sector encargado de las metas</h4>
+      </div>
+      <div className="followup-responsible-bars__list">
+        {items.map(([label, count]) => (
+          <div className="followup-responsible-bars__row" key={label}>
+            <span title={label}>{label}</span>
+            <div className="followup-responsible-bars__track" role="img" aria-label={`${label}: ${count} metas`}>
+              <span style={{ '--chart-size': `${(count / maximum) * 100}%` } as ChartStyle} />
+            </div>
+            <strong>{count}</strong>
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -378,13 +411,67 @@ function MissingOutcomeBars({
   )
 }
 
-function GeneralData({ records, allFrontCounts }: { records: FollowupRecord[]; allFrontCounts: Record<string, number> }) {
-  const summary = calculateMunicipalitySummary(records)
-  const percentFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 })
-  const threeFrontTotal = records.length
-  const total = Object.values(allFrontCounts).reduce((sum, count) => sum + count, 0)
-  const budgetUnavailable = records.length > 0 && summary.withoutBudgetAllocation === records.length
+function BudgetByFrontChart({ records, kind }: { records: FollowupRecord[]; kind: 'executed' | 'programmed' }) {
+  const reveal = useScrollReveal<HTMLElement>()
+  const label = kind === 'executed' ? 'ejecutado' : 'programado'
+  const valueKey = kind === 'executed' ? 'budgetExecuted' : 'budgetProgrammed'
+  const values = (['2024', '2025'] as FollowupYear[]).map((year) => {
+    const rows = STUDY_FRONTS.map((front) => {
+      const frontRecords = records.filter((record) => record.front === front)
+      const cells = frontRecords.map((record) => record.years[year][valueKey]).filter(hasNumber)
+      return { front, total: cells.reduce((sum, cell) => sum + cell.value, 0), count: cells.length }
+    })
+    const total = rows.reduce((sum, row) => sum + row.total, 0)
+    const count = rows.reduce((sum, row) => sum + row.count, 0)
+    return { year, rows, average: count ? total / count : null }
+  })
+  const maximum = Math.max(...values.flatMap((year) => year.rows.map((row) => row.total)), 1)
+  return (
+    <section
+      className={`followup-budget-chart followup-budget-chart--${kind}${reveal.isVisible ? ' is-visible' : ''}`}
+      ref={reveal.ref}
+      aria-labelledby={`followup-budget-chart-${kind}-title`}
+    >
+      <div className="followup-dashboard-heading">
+        <span className="followup-eyebrow">Presupuesto por frente</span>
+        <h4 id={`followup-budget-chart-${kind}-title`}>Presupuesto {label} por frente temático</h4>
+      </div>
+      <div className="followup-budget-chart__years">
+        {values.map(({ year, rows, average }) => (
+          <div className="followup-budget-chart__year" key={year}>
+            <strong>{year}</strong>
+            <div className="followup-budget-chart__plot">
+              {rows.map((row, index) => (
+                <div className="followup-budget-chart__bar-column" key={row.front}>
+                  <div className="followup-budget-chart__bar-track" title={`${row.front}: ${currencyFormat.format(row.total)}`}>
+                    <span
+                      className="followup-budget-chart__bar"
+                      style={{ '--chart-size': `${(row.total / maximum) * 100}%`, '--bar-delay': `${index * 90}ms` } as ChartStyle}
+                    />
+                  </div>
+                  <span className="followup-budget-chart__bar-value">{currencyFormat.format(row.total)}</span>
+                  <span className="followup-budget-chart__bar-label">{row.front}</span>
+                </div>
+              ))}
+              {average !== null && (
+                <div
+                  className="followup-budget-chart__average-line"
+                  style={{ bottom: `${Math.min((average / maximum) * 100, 100)}%` }}
+                  title={`Promedio de presupuesto ${label} por meta: ${currencyFormat.format(average)}`}
+                >
+                  <span>Promedio por meta: {currencyFormat.format(average)}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="followup-dashboard-caption">La línea muestra el promedio de presupuesto {label} por meta con dato disponible.</p>
+    </section>
+  )
+}
 
+function GeneralData({ records, allFrontCounts }: { records: FollowupRecord[]; allFrontCounts: Record<string, number> }) {
   return (
     <section className="followup-meta-chart followup-general-data" aria-labelledby="followup-general-data-title">
       <div className="followup-meta-chart__heading">
@@ -392,22 +479,52 @@ function GeneralData({ records, allFrontCounts }: { records: FollowupRecord[]; a
           <span className="followup-eyebrow">Resumen municipal</span>
           <h3 id="followup-general-data-title">Datos generales</h3>
         </div>
-        <p>
-          Los porcentajes se calculan sobre las {threeFrontTotal.toLocaleString('es-CO')} metas de los tres frentes priorizados; el total
-          incluye los cinco frentes.
-        </p>
+        <p>Distribución de las metas por frente temático, línea estratégica y sector encargado.</p>
       </div>
-      <div className="followup-general-data__visuals">
+      <div className="followup-general-data__visuals followup-general-data__visuals--overview">
         <div className="followup-general-distribution">
           <div className="followup-dashboard-heading">
             <span className="followup-eyebrow">Distribución</span>
             <h4>Por frente temático</h4>
           </div>
-          <SemiPie counts={allFrontCounts} />
+          <SemiPie counts={allFrontCounts} ariaLabel="Distribución de metas entre los cinco frentes temáticos" />
         </div>
+        <div className="followup-general-distribution">
+          <div className="followup-dashboard-heading">
+            <span className="followup-eyebrow">Planeación estratégica</span>
+            <h4>Líneas estratégicas</h4>
+          </div>
+          <SemiPie counts={countRecordField(records, 'strategicLine')} ariaLabel="Distribución de metas por línea estratégica" />
+        </div>
+        <ResponsibleBars records={records} />
+      </div>
+    </section>
+  )
+}
+
+function ProgressData({ records, allFrontCounts }: { records: FollowupRecord[]; allFrontCounts: Record<string, number> }) {
+  const summary = calculateMunicipalitySummary(records)
+  const percentFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 })
+  const threeFrontTotal = records.length
+  const total = Object.values(allFrontCounts).reduce((sum, count) => sum + count, 0)
+  const budgetUnavailable = records.length > 0 && summary.withoutBudgetAllocation === records.length
+
+  return (
+    <section className="followup-meta-chart followup-progress-data" aria-labelledby="followup-progress-data-title">
+      <div className="followup-meta-chart__heading">
+        <div>
+          <span className="followup-eyebrow">Seguimiento municipal</span>
+          <h3 id="followup-progress-data-title">Avance de las Metas</h3>
+        </div>
+        <p>Programación, resultados y presupuesto de las metas de los tres frentes priorizados.</p>
+      </div>
+      <MetaComparison records={records} />
+      <div className="followup-general-data__visuals">
         <NotProgrammedBars total={threeFrontTotal} counts={summary.notProgrammed} />
         <MissingOutcomeBars total={threeFrontTotal} summary={summary} budgetUnavailable={budgetUnavailable} />
         <GoalGauge total={total} threeFrontTotal={threeFrontTotal} />
+        <BudgetByFrontChart records={records} kind="executed" />
+        <BudgetByFrontChart records={records} kind="programmed" />
       </div>
       <div className="followup-general-data__supporting-metrics">
         <div className="followup-general-data__average">
@@ -453,7 +570,7 @@ function AnnualBudgetCell({
   const budgetUnavailable = annual.budgetProgrammed.value === null
 
   if (municipalityBudgetUnavailable) {
-    return <div className="followup-table-cell followup-budget-unavailable-message">{budgetUnavailableMessage}</div>
+    return <div className="followup-table-cell followup-budget-unavailable-message">Dato no disponible</div>
   }
 
   if (budgetUnavailable) {
@@ -535,12 +652,12 @@ export function MunicipalityPlanDetail({ municipality, records, allFrontCounts, 
         </div>
       </header>
 
+      <GeneralData records={records} allFrontCounts={allFrontCounts} />
       {records.length ? (
-        <MetaComparison records={records} />
+        <ProgressData records={records} allFrontCounts={allFrontCounts} />
       ) : (
         <div className="followup-empty">Este municipio no tiene metas disponibles en la fuente seleccionada.</div>
       )}
-      <GeneralData records={records} allFrontCounts={allFrontCounts} />
 
       <section className="followup-meta-table" aria-labelledby="followup-meta-table-title">
         <div className="followup-meta-table__heading">
