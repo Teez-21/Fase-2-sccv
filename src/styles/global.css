@@ -537,18 +537,24 @@ details p {
   align-items: end;
   gap: 32px;
   margin-top: 22px;
-  padding: 26px 28px;
+  padding: 19px 28px;
   border-radius: 20px 20px 0 0;
   background: #002f35;
   color: #fff;
+}
+.map-banner > div {
+  flex: 1;
+  min-width: 0;
 }
 .map-banner .eyebrow {
   color: var(--yellow);
 }
 .map-banner h2 {
   margin-top: 9px;
+  max-width: none;
   color: var(--yellow);
-  font-size: clamp(1.65rem, 3vw, 2.8rem);
+  font-size: clamp(1.4rem, 2.4vw, 2.1rem);
+  line-height: 1.08;
 }
 .map-banner p {
   max-width: 330px;
@@ -1188,7 +1194,7 @@ tbody th {
   }
   .map-banner {
     display: block;
-    padding: 22px 18px;
+    padding: 16px 18px;
   }
   .map-banner p {
     margin-top: 14px;

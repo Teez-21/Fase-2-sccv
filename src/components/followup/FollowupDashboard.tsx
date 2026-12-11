@@ -62,6 +62,11 @@ export function FollowupDashboard() {
 
   useEffect(() => {
     const controller = new AbortController()
+    let timedOut = false
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true
+      controller.abort()
+    }, 15000)
     setLoadError(false)
     fetch(followupDataUrl, { signal: controller.signal })
       .then(async (response) => {
@@ -70,9 +75,13 @@ export function FollowupDashboard() {
       })
       .then((data) => setBundle(data))
       .catch((error: unknown) => {
-        if (error instanceof Error && error.name !== 'AbortError') setLoadError(true)
+        if (error instanceof Error && (error.name !== 'AbortError' || timedOut)) setLoadError(true)
       })
-    return () => controller.abort()
+      .finally(() => window.clearTimeout(timeoutId))
+    return () => {
+      window.clearTimeout(timeoutId)
+      controller.abort()
+    }
   }, [loadAttempt])
 
   useEffect(() => {
