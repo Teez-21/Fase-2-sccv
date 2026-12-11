@@ -209,6 +209,7 @@ function ResponsibleBars({ records }: { records: FollowupRecord[] }) {
   const reveal = useScrollReveal<HTMLElement>()
   const items = Object.entries(countRecordField(records, 'responsibleSector')).sort((a, b) => b[1] - a[1])
   const maximum = Math.max(...items.map(([, count]) => count), 1)
+  const colors = ['#008997', '#fbc809', '#78bcb8', '#e47b50', '#7566a8']
   return (
     <section
       className={`followup-responsible-bars${reveal.isVisible ? ' is-visible' : ''}`}
@@ -220,11 +221,11 @@ function ResponsibleBars({ records }: { records: FollowupRecord[] }) {
         <h4 id="followup-responsible-bars-title">Sector encargado de las metas</h4>
       </div>
       <div className="followup-responsible-bars__list">
-        {items.map(([label, count]) => (
+        {items.map(([label, count], index) => (
           <div className="followup-responsible-bars__row" key={label}>
             <span title={label}>{label}</span>
             <div className="followup-responsible-bars__track" role="img" aria-label={`${label}: ${count} metas`}>
-              <span style={{ '--chart-size': `${(count / maximum) * 100}%` } as ChartStyle} />
+              <span style={{ '--chart-size': `${(count / maximum) * 100}%`, '--bar-color': colors[index % colors.length] } as ChartStyle} />
             </div>
             <strong>{count}</strong>
           </div>
@@ -419,13 +420,13 @@ function BudgetByFrontChart({ records, kind }: { records: FollowupRecord[]; kind
     const rows = STUDY_FRONTS.map((front) => {
       const frontRecords = records.filter((record) => record.front === front)
       const cells = frontRecords.map((record) => record.years[year][valueKey]).filter(hasNumber)
-      return { front, total: cells.reduce((sum, cell) => sum + cell.value, 0), count: cells.length }
+      const total = cells.reduce((sum, cell) => sum + cell.value, 0)
+      return { front, total, count: cells.length, average: cells.length ? total / cells.length : null }
     })
-    const total = rows.reduce((sum, row) => sum + row.total, 0)
-    const count = rows.reduce((sum, row) => sum + row.count, 0)
-    return { year, rows, average: count ? total / count : null }
+    const maximum = Math.max(...rows.map((row) => row.total), 1)
+    return { year, rows, maximum }
   })
-  const maximum = Math.max(...values.flatMap((year) => year.rows.map((row) => row.total)), 1)
+  const averageMaximum = Math.max(...values.flatMap((year) => year.rows.map((row) => row.average ?? 0)), 1)
   return (
     <section
       className={`followup-budget-chart followup-budget-chart--${kind}${reveal.isVisible ? ' is-visible' : ''}`}
@@ -437,7 +438,7 @@ function BudgetByFrontChart({ records, kind }: { records: FollowupRecord[]; kind
         <h4 id={`followup-budget-chart-${kind}-title`}>Presupuesto {label} por frente temático</h4>
       </div>
       <div className="followup-budget-chart__years">
-        {values.map(({ year, rows, average }) => (
+        {values.map(({ year, rows, maximum }) => (
           <div className="followup-budget-chart__year" key={year}>
             <strong>{year}</strong>
             <div className="followup-budget-chart__plot">
@@ -453,20 +454,35 @@ function BudgetByFrontChart({ records, kind }: { records: FollowupRecord[]; kind
                   <span className="followup-budget-chart__bar-label">{row.front}</span>
                 </div>
               ))}
-              {average !== null && (
-                <div
-                  className="followup-budget-chart__average-line"
-                  style={{ bottom: `${Math.min((average / maximum) * 100, 100)}%` }}
-                  title={`Promedio de presupuesto ${label} por meta: ${currencyFormat.format(average)}`}
-                >
-                  <span>Promedio por meta: {currencyFormat.format(average)}</span>
-                </div>
-              )}
+              <svg className="followup-budget-chart__average-line" viewBox="0 0 300 140" preserveAspectRatio="none" role="img">
+                <title>{`Promedio de presupuesto ${label} por meta en ${year}`}</title>
+                <polyline
+                  points={rows
+                    .map((row, index) => {
+                      const x = 50 + index * 100
+                      const y = 135 - ((row.average ?? 0) / averageMaximum) * 120
+                      return `${x},${y}`
+                    })
+                    .join(' ')}
+                />
+                {rows.map((row, index) => {
+                  const x = 50 + index * 100
+                  const y = 135 - ((row.average ?? 0) / averageMaximum) * 120
+                  return (
+                    <circle key={row.front} cx={x} cy={y} r="4">
+                      <title>{`${row.front}: promedio ${currencyFormat.format(row.average ?? 0)} por meta`}</title>
+                    </circle>
+                  )
+                })}
+              </svg>
             </div>
           </div>
         ))}
       </div>
-      <p className="followup-dashboard-caption">La línea muestra el promedio de presupuesto {label} por meta con dato disponible.</p>
+      <p className="followup-dashboard-caption">
+        La línea naranja muestra el promedio de presupuesto {label} por meta en cada frente; sus puntos permiten comparar dónde se gasta más
+        y menos en promedio.
+      </p>
     </section>
   )
 }

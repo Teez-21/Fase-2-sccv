@@ -658,8 +658,8 @@
 }
 .followup-progress-data > .followup-general-data__visuals {
   grid-template-areas:
-    'stacked outcome'
     'gauge gauge'
+    'stacked outcome'
     'budget-executed budget-programmed';
 }
 .followup-progress-data .followup-budget-chart--executed {
@@ -705,9 +705,7 @@
   width: var(--chart-size);
   height: 100%;
   border-radius: inherit;
-  background: var(--teal);
-  transform-origin: left center;
-  transform: scaleX(0);
+  background: var(--bar-color);
 }
 .followup-responsible-bars.is-visible .followup-responsible-bars__track > span {
   animation: followup-bar-grow-horizontal 700ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
@@ -791,23 +789,27 @@
 }
 .followup-budget-chart__average-line {
   position: absolute;
-  right: 4px;
-  left: 4px;
+  top: 10px;
+  right: 6px;
+  left: 6px;
+  width: calc(100% - 12px);
+  height: 140px;
   z-index: 2;
-  border-top: 2px dashed #e47b50;
   pointer-events: none;
 }
-.followup-budget-chart__average-line span {
-  position: absolute;
-  right: 0;
-  bottom: 3px;
-  padding: 2px 4px;
-  border-radius: 4px;
-  background: #fffdf8;
-  color: #a25335;
-  font-size: 0.53rem;
-  font-weight: 800;
-  white-space: nowrap;
+.followup-budget-chart__average-line polyline {
+  fill: none;
+  stroke: #e47b50;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.followup-budget-chart__average-line circle {
+  fill: #fffdf8;
+  stroke: #e47b50;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
 }
 .followup-goal-gauge,
 .followup-stacked-bars,
@@ -1690,10 +1692,9 @@
   }
   .followup-general-data__visuals {
     grid-template-areas:
-      'distribution'
+      'gauge'
       'stacked'
       'outcome'
-      'gauge'
       'budget-executed'
       'budget-programmed';
     grid-template-columns: 1fr;
