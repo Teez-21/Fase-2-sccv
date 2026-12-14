@@ -557,6 +557,13 @@
   color: #607476;
   font-size: 0.8rem;
 }
+.followup-detail__header .followup-detail__fronts-note {
+  max-width: 720px;
+  margin-top: 10px;
+  color: #718082;
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
 .followup-detail__cutoff {
   min-width: 165px;
   padding: 12px 15px;
@@ -842,13 +849,13 @@
 }
 .followup-budget-chart__average-tooltip text {
   fill: #fffdf8;
-  font-size: 7px;
+  font-size: 8px;
   font-weight: 700;
   pointer-events: none;
 }
 .followup-budget-chart__average-tooltip-value {
   fill: var(--yellow) !important;
-  font-size: 8px !important;
+  font-size: 10px !important;
 }
 .followup-goal-gauge,
 .followup-stacked-bars,

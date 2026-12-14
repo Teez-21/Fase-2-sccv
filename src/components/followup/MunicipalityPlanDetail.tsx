@@ -468,6 +468,7 @@ function BudgetByFrontChart({ records, kind }: { records: FollowupRecord[]; kind
                 {rows.map((row, index) => {
                   const x = 50 + index * 100
                   const y = 135 - ((row.average ?? 0) / averageMaximum) * 120
+                  const tooltipX = Math.min(Math.max(x, 72), 228)
                   return (
                     <g className="followup-budget-chart__average-point-group" key={row.front}>
                       <circle
@@ -482,11 +483,16 @@ function BudgetByFrontChart({ records, kind }: { records: FollowupRecord[]; kind
                         <title>{`${row.front}: promedio ${currencyFormat.format(row.average ?? 0)} por meta`}</title>
                       </circle>
                       <g className="followup-budget-chart__average-tooltip" aria-hidden="true">
-                        <rect x={x - 54} y={Math.max(3, y - 35)} width="108" height="27" rx="5" />
-                        <text x={x} y={Math.max(14, y - 21)} textAnchor="middle">
+                        <rect x={tooltipX - 70} y={Math.max(3, y - 44)} width="140" height="36" rx="7" />
+                        <text x={tooltipX} y={Math.max(17, y - 26)} textAnchor="middle">
                           Promedio por meta
                         </text>
-                        <text className="followup-budget-chart__average-tooltip-value" x={x} y={Math.max(25, y - 10)} textAnchor="middle">
+                        <text
+                          className="followup-budget-chart__average-tooltip-value"
+                          x={tooltipX}
+                          y={Math.max(31, y - 10)}
+                          textAnchor="middle"
+                        >
                           {currencyFormat.format(row.average ?? 0)}
                         </text>
                       </g>
@@ -679,6 +685,11 @@ export function MunicipalityPlanDetail({ municipality, records, allFrontCounts, 
           <p>
             Categoría {municipality.categoria} · Grupo {municipality.grupo} · {records.length.toLocaleString('es-CO')} metas en los tres
             frentes priorizados
+          </p>
+          <p className="followup-detail__fronts-note">
+            Las metas se clasificaron en cinco frentes temáticos: Seguridad y Convivencia Ciudadana, Políticas Sociales, Desarrollo
+            Económico y Empleo, Movilidad y Seguridad Vial, y Servicios Públicos y Vivienda. Esta revisión presenta únicamente los tres
+            primeros, priorizados por la ciudadanía según la Encuesta de Percepción Ciudadana de Sabana Centro Cómo Vamos.
           </p>
         </div>
         <div className="followup-detail__cutoff">
