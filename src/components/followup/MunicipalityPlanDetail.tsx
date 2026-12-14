@@ -734,17 +734,19 @@ export function MunicipalityPlanDetail({ municipality, records, allFrontCounts, 
             primeros, priorizados por la ciudadanía según la Encuesta de Percepción Ciudadana de Sabana Centro Cómo Vamos.
           </p>
         </div>
-        <div className="followup-detail__budget-headline" aria-label="Ejecución presupuestal municipal agregada de 2024 y 2025">
-          <span className="followup-eyebrow">Ejecución presupuestal · 2024–2025</span>
-          <p>Por cada 100 pesos programados, mi alcalde invirtió:</p>
-          <strong className="followup-detail__budget-headline-value">
-            {budgetExecution === null ? 'No disponible' : `$${budgetPerHundredFormat.format(budgetExecution)}`}
-          </strong>
-          <small>Ejecutado total ÷ programado total × 100</small>
-        </div>
-        <div className="followup-detail__cutoff">
-          <span>Fecha de corte de la fuente</span>
-          <strong>{cutoffDate ?? 'Sin dato'}</strong>
+        <div className="followup-detail__header-side">
+          <div className="followup-detail__cutoff">
+            <span>Fecha de corte de la fuente</span>
+            <strong>{cutoffDate ?? 'Sin dato'}</strong>
+          </div>
+          <div className="followup-detail__budget-headline" aria-label="Ejecución presupuestal municipal agregada de 2024 y 2025">
+            <span className="followup-eyebrow">Ejecución presupuestal · 2024–2025</span>
+            <p>Por cada 100 pesos programados, mi alcalde invirtió:</p>
+            <strong className="followup-detail__budget-headline-value">
+              {budgetExecution === null ? 'No disponible' : `$${budgetPerHundredFormat.format(budgetExecution)}`}
+            </strong>
+            <small>Ejecutado total ÷ programado total × 100</small>
+          </div>
         </div>
       </header>
 

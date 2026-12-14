@@ -581,6 +581,13 @@
   flex: 1 1 auto;
   min-width: 0;
 }
+.followup-detail__header-side {
+  display: grid;
+  flex: 0 0 325px;
+  gap: 10px;
+  min-width: 245px;
+  max-width: 325px;
+}
 .followup-detail__header h2 {
   margin-top: 8px;
   color: #183e42;
@@ -600,17 +607,14 @@
   line-height: 1.5;
 }
 .followup-detail__budget-headline {
-  min-width: 245px;
-  max-width: 325px;
   padding: 15px 17px;
-  border: 1px solid rgba(251, 200, 9, 0.55);
   border-radius: 18px;
-  background: #fff8d9;
-  box-shadow: 0 8px 20px rgba(132, 105, 0, 0.08);
+  background: #eef5f3;
+  color: #5a7272;
 }
 .followup-detail__budget-headline p {
   margin: 7px 0 2px;
-  color: #4f5e50;
+  color: #5a7272;
   font-size: 0.73rem;
   font-weight: 800;
   line-height: 1.35;
@@ -627,7 +631,7 @@
 .followup-detail__budget-headline small {
   display: block;
   margin-top: 7px;
-  color: #7a754f;
+  color: #718181;
   font-size: 0.58rem;
   line-height: 1.35;
 }
@@ -1888,12 +1892,20 @@
   .followup-detail__header {
     display: block;
   }
-  .followup-detail__budget-headline {
+  .followup-detail__header-side {
     max-width: none;
+    min-width: 0;
     margin-top: 14px;
   }
+  .followup-detail__budget-headline,
   .followup-detail__cutoff {
-    margin-top: 14px;
+    margin-top: 0;
+  }
+  .followup-detail__budget-headline {
+    max-width: none;
+  }
+  .followup-detail__cutoff {
+    min-width: 0;
   }
   .followup-meta-chart,
   .followup-meta-table {
