@@ -4,6 +4,7 @@ import {
   calculateBudgetMetaPercent,
   calculateCumulativePercent,
   calculateMunicipalitySummary,
+  calculateRegionalBudget,
   completionState,
   displayCell,
 } from '../../lib/followup-metrics'
@@ -13,6 +14,8 @@ import type { MunicipalityData } from '../../lib/types'
 
 const currencyFormat = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 })
 const rateFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 })
+const budgetPerHundredFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 })
+const budgetUnavailableChartMessage = 'Los datos de presupuesto no están disponibles en este momento'
 type ChartStyle = CSSProperties & { '--chart-size'?: string }
 const completionLabels = {
   'sin-dato': 'Sin dato',
@@ -412,10 +415,29 @@ function MissingOutcomeBars({
   )
 }
 
-function BudgetByFrontChart({ records, kind }: { records: FollowupRecord[]; kind: 'executed' | 'programmed' }) {
+function BudgetByFrontChart({
+  records,
+  kind,
+  unavailable,
+}: {
+  records: FollowupRecord[]
+  kind: 'executed' | 'programmed'
+  unavailable: boolean
+}) {
   const reveal = useScrollReveal<HTMLElement>()
   const label = kind === 'executed' ? 'ejecutado' : 'programado'
   const valueKey = kind === 'executed' ? 'budgetExecuted' : 'budgetProgrammed'
+  if (unavailable) {
+    return (
+      <section className={`followup-budget-chart followup-budget-chart--${kind} followup-budget-chart--unavailable`} aria-live="polite">
+        <div className="followup-dashboard-heading">
+          <span className="followup-eyebrow">Presupuesto por frente</span>
+          <h4>Presupuesto {label} por frente temático</h4>
+        </div>
+        <p className="followup-budget-chart__unavailable-message">{budgetUnavailableChartMessage}</p>
+      </section>
+    )
+  }
   const values = (['2024', '2025'] as FollowupYear[]).map((year) => {
     const rows = STUDY_FRONTS.map((front) => {
       const frontRecords = records.filter((record) => record.front === front)
@@ -504,6 +526,20 @@ function BudgetByFrontChart({ records, kind }: { records: FollowupRecord[]; kind
           </div>
         ))}
       </div>
+      <div className="followup-budget-chart__legend" aria-label="Leyenda de las gráficas de presupuesto">
+        <span>
+          <i className="followup-budget-chart__legend-swatch followup-budget-chart__legend-swatch--average" aria-hidden="true" />
+          Promedio de inversión por meta
+        </span>
+        <span>
+          <i className="followup-budget-chart__legend-swatch followup-budget-chart__legend-swatch--total" aria-hidden="true" />
+          Inversión total por frente
+        </span>
+      </div>
+      <div className="followup-budget-chart__axis-labels" aria-label="Escalas de la gráfica">
+        <span>Eje de barras: total de inversión por frente</span>
+        <span>Eje de línea: promedio de inversión por meta</span>
+      </div>
       <p className="followup-dashboard-caption">
         La línea amarilla muestra el promedio de presupuesto {label} por meta en cada frente; sus puntos permiten comparar dónde se gasta
         más y menos en promedio.
@@ -564,8 +600,8 @@ function ProgressData({ records, allFrontCounts }: { records: FollowupRecord[]; 
         <NotProgrammedBars total={threeFrontTotal} counts={summary.notProgrammed} />
         <MissingOutcomeBars total={threeFrontTotal} summary={summary} budgetUnavailable={budgetUnavailable} />
         <GoalGauge total={total} threeFrontTotal={threeFrontTotal} />
-        <BudgetByFrontChart records={records} kind="executed" />
-        <BudgetByFrontChart records={records} kind="programmed" />
+        <BudgetByFrontChart records={records} kind="executed" unavailable={budgetUnavailable} />
+        <BudgetByFrontChart records={records} kind="programmed" unavailable={budgetUnavailable} />
       </div>
       <div className="followup-general-data__supporting-metrics">
         <div className="followup-general-data__average">
@@ -671,6 +707,12 @@ export function MunicipalityPlanDetail({ municipality, records, allFrontCounts, 
   )
   const municipalityBudgetUnavailable =
     records.length > 0 && calculateMunicipalitySummary(records).withoutBudgetAllocation === records.length
+  const budgetExecution = useMemo(() => {
+    const totals = (['2024', '2025'] as FollowupYear[]).map((year) => calculateRegionalBudget(records, year))
+    const programmedTotal = totals.reduce((sum, metric) => sum + metric.programmedTotal, 0)
+    const executedTotal = totals.reduce((sum, metric) => sum + metric.executedTotal, 0)
+    return programmedTotal > 0 ? (executedTotal / programmedTotal) * 100 : null
+  }, [records])
   useEffect(() => setVisibleCount(40), [front, query])
 
   return (
@@ -691,6 +733,14 @@ export function MunicipalityPlanDetail({ municipality, records, allFrontCounts, 
             Económico y Empleo, Movilidad y Seguridad Vial, y Servicios Públicos y Vivienda. Esta revisión presenta únicamente los tres
             primeros, priorizados por la ciudadanía según la Encuesta de Percepción Ciudadana de Sabana Centro Cómo Vamos.
           </p>
+        </div>
+        <div className="followup-detail__budget-headline" aria-label="Ejecución presupuestal municipal agregada de 2024 y 2025">
+          <span className="followup-eyebrow">Ejecución presupuestal · 2024–2025</span>
+          <p>Por cada 100 pesos programados, mi alcalde invirtió:</p>
+          <strong className="followup-detail__budget-headline-value">
+            {budgetExecution === null ? 'No disponible' : `$${budgetPerHundredFormat.format(budgetExecution)}`}
+          </strong>
+          <small>Ejecutado total ÷ programado total × 100</small>
         </div>
         <div className="followup-detail__cutoff">
           <span>Fecha de corte de la fuente</span>

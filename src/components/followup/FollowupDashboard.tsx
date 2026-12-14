@@ -121,15 +121,28 @@ export function FollowupDashboard() {
             Los planes de desarrollo municipales se aprueban durante el primer semestre del año en que los alcaldes inician su mandato. Por
             esta razón, algunos municipios no programaron avances para 2024.
           </p>
-          <div className="followup-fronts-note">
-            <span className="followup-fronts-note__number" aria-hidden="true">
-              5
+          <div className="followup-fronts-flow" aria-label="Relación entre los cinco frentes temáticos y los tres frentes priorizados">
+            <div className="followup-fronts-note">
+              <span className="followup-fronts-note__number" aria-hidden="true">
+                5
+              </span>
+              <p>
+                Las metas se clasificaron en cinco frentes temáticos: Seguridad y Convivencia Ciudadana, Políticas Sociales, Desarrollo
+                Económico y Empleo, Movilidad y Seguridad Vial, y Servicios Públicos y Vivienda.
+              </p>
+            </div>
+            <span className="followup-fronts-flow__arrow" aria-hidden="true">
+              →
             </span>
-            <p>
-              Las metas se clasificaron en cinco frentes temáticos: Seguridad y Convivencia Ciudadana, Políticas Sociales, Desarrollo
-              Económico y Empleo, Movilidad y Seguridad Vial, y Servicios Públicos y Vivienda. Esta revisión presenta únicamente los tres
-              primeros, priorizados por la ciudadanía según la Encuesta de Percepción Ciudadana de Sabana Centro Cómo Vamos.
-            </p>
+            <div className="followup-fronts-note followup-fronts-note--priority">
+              <span className="followup-fronts-note__number" aria-hidden="true">
+                3
+              </span>
+              <p>
+                Esta revisión presenta únicamente los tres primeros, priorizados por la ciudadanía según la Encuesta de Percepción Ciudadana
+                de Sabana Centro Cómo Vamos.
+              </p>
+            </div>
           </div>
         </div>
       </div>
