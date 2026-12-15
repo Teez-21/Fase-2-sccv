@@ -56,6 +56,8 @@ La aplicación ahora se organiza en un menú interno de cuatro páginas, sin ifr
 
 La navegación superior muestra únicamente las cuatro páginas como botones de igual ancho. Se retiró la marca visual “SC Sabana Centro Cómo Vamos” del extremo izquierdo para reducir ruido, conservar el foco en las rutas del aplicativo y mantener una distribución uniforme dentro del iframe. El componente sigue conservando el nombre accesible de la navegación y el estado `aria-current` de la pestaña activa.
 
+La selección de un municipio en el mapa documental usa ahora `#002F35`, el mismo color de fondo del título «Mapa coroplético de la disponibilidad de la información», para reforzar la relación visual entre el encabezado y el territorio seleccionado sin modificar la escala cromática de disponibilidad.
+
 El menú ya no muestra el subtítulo “Landing page” debajo de **Inicio**, porque el nombre de la página es suficiente para identificarla. Los encabezados principales de las cuatro pestañas aumentaron de tamaño para mejorar su lectura y jerarquía, manteniendo el desplazamiento horizontal en móviles cuando el ancho disponible no alcanza.
 
 Al pulsar **Ver avance del plan de desarrollo**, la vista conserva la sección regional y reemplaza temporalmente el mapa por el mismo indicador animado de carga usado al inicio. Después de un segundo se abre el detalle municipal; este retraso deliberado permite percibir la transición y evita que el cambio de vista parezca instantáneo.

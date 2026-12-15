@@ -757,7 +757,7 @@ details p {
   stroke-width: 2.4;
 }
 .municipality-shape.is-selected {
-  stroke: var(--yellow);
+  stroke: #002f35;
   stroke-width: 4;
   filter: drop-shadow(0 6px 5px rgba(0, 60, 66, 0.22));
 }
