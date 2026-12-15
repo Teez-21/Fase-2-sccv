@@ -32,7 +32,7 @@ export function MunicipalityDetail({ municipality, filters, onClose, embedded = 
   const showPlanDeliveryNote = municipality.entregoPlanEjecutado && planEjecutadoNoPublicado
   const panelStyle =
     embedded && position
-      ? ({ '--detail-accent': accentColor ?? '#67F2DB', left: position.left, top: position.top } as CSSProperties)
+      ? ({ '--detail-accent': accentColor ?? '#68D4B8', left: position.left, top: position.top } as CSSProperties)
       : undefined
   return (
     <aside className={`detail-panel ${embedded ? 'detail-panel--map' : ''}`} style={panelStyle} aria-labelledby="detail-title">
