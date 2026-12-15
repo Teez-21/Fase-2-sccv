@@ -47,6 +47,13 @@ export function FollowupDashboard({ page, onNavigate }: { page: FollowupPage; on
     () => (bundle && route.municipalityId ? filterFollowupRecords(bundle.records, { municipalityId: route.municipalityId }) : []),
     [bundle, route.municipalityId],
   )
+  const municipalitiesWithData = useMemo(
+    () => municipalities.filter((item) => bundle?.records.some((record) => record.municipalityId === item.id)),
+    [bundle],
+  )
+  const metasMunicipality =
+    page === 'metas' ? (municipalitiesWithData.find((item) => item.id === route.municipalityId) ?? municipalitiesWithData[0] ?? null) : null
+  const metasRecords = metasMunicipality && bundle ? filterFollowupRecords(bundle.records, { municipalityId: metasMunicipality.id }) : []
 
   function navigate(next: FollowupRoute, historyMode: 'push' | 'replace' = 'replace') {
     const safeRoute = validRoute(next)
@@ -110,156 +117,152 @@ export function FollowupDashboard({ page, onNavigate }: { page: FollowupPage; on
 
   return (
     <section className={`followup-dashboard followup-dashboard--${page}`} aria-labelledby="followup-title">
-      <div className="followup-hero-shell">
-        <div className="followup-hero page-width">
-          <span className="followup-eyebrow">Sabana Centro Cómo Vamos · Observatorio de desarrollo municipal</span>
-          <h1 id="followup-title">
-            Seguimiento de los primeros dos años de los Planes de Desarrollo Municipales (2024-2027) - Región Sabana Centro
-          </h1>
-          <p className="followup-hero__description">
-            Aplicativo para visualizar los avances materiales y presupuestales de los municipios de Sabana Centro durante 2024 y 2025, en el
-            marco de sus Planes de Desarrollo Municipales 2024–2027.
-          </p>
-          <p className="followup-hero__note">
-            Los planes de desarrollo municipales se aprueban durante el primer semestre del año en que los alcaldes inician su mandato. Por
-            esta razón, algunos municipios no programaron avances para 2024.
-          </p>
-          <div className="followup-fronts-flow" aria-label="Relación entre los cinco frentes temáticos y los tres frentes priorizados">
-            <div className="followup-fronts-note">
-              <span className="followup-fronts-note__number" aria-hidden="true">
-                5
-              </span>
-              <p>
-                Las metas se clasificaron en cinco frentes temáticos: Seguridad y Convivencia Ciudadana, Políticas Sociales, Desarrollo
-                Económico y Empleo, Movilidad y Seguridad Vial, y Servicios Públicos y Vivienda.
-              </p>
-            </div>
-            <span className="followup-fronts-flow__arrow" aria-hidden="true">
-              →
-            </span>
-            <div className="followup-fronts-note followup-fronts-note--priority">
-              <span className="followup-fronts-note__number" aria-hidden="true">
-                3
-              </span>
-              <p>
-                Esta revisión presenta únicamente los tres primeros, priorizados por la ciudadanía según la Encuesta de Percepción Ciudadana
-                de Sabana Centro Cómo Vamos.
-              </p>
-            </div>
+      {page === 'inicio' ? (
+        <div className="followup-hero-shell">
+          <div className="followup-hero page-width">
+            <h1 id="followup-title">
+              Seguimiento de los primeros dos años de los Planes de Desarrollo Municipales (2024-2027) - Región Sabana Centro
+            </h1>
           </div>
         </div>
-      </div>
+      ) : null}
 
-      <div className="followup-explorer-shell">
-        <section className="followup-explorer page-width" aria-labelledby="followup-region-title">
-          <header className="followup-section-heading">
-            <div>
-              <span className="followup-eyebrow">{page === 'metas' ? 'Detalle municipal' : 'Avance regional'}</span>
-              <h2 id="followup-region-title">
-                {page === 'metas' ? 'Metas por frente temático' : 'Avance de los Planes de Desarrollo de la región'}
-              </h2>
-            </div>
-            <p>
-              {page === 'metas'
-                ? 'Consulta el detalle de las metas del municipio seleccionado, organizado por los tres frentes temáticos priorizados.'
-                : 'Explora los 11 municipios y compara los avances materiales y presupuestales disponibles de 2024 y 2025. Una ejecución sin reporte se muestra como 0; los municipios pendientes muestran “Los datos aún no están disponibles”.'}
-            </p>
-          </header>
-
-          {bundle ? (
-            <>
-              {page !== 'metas' && hasMunicipalityData ? (
-                <RegionalIndicators records={metricRecords} scopeLabel={scopeLabel} />
-              ) : page !== 'metas' ? (
-                <p className="followup-empty" role="status">
-                  Los datos aún no están disponibles.
-                </p>
-              ) : null}
-              {route.view === 'detail' && municipality ? (
-                <MunicipalityPlanDetail
-                  municipality={municipality}
-                  records={recordsForMunicipality}
-                  allFrontCounts={bundle.quality.allFrontCounts[municipality.id] ?? {}}
-                  cutoffDate={bundle.cutoffDate}
-                  onBack={() => {
-                    navigate({ municipalityId: route.municipalityId, view: 'map' }, 'push')
-                    onNavigate('avance')
-                  }}
-                />
-              ) : detailLoading ? (
-                <LoadingMap visible label="Cargando datos" />
-              ) : page === 'metas' ? (
-                <div className="followup-page-prompt">
-                  <strong>Selecciona un municipio desde la página Avance.</strong>
-                  <span>Después podrás consultar aquí sus metas por frente temático.</span>
-                  <button type="button" className="followup-primary-button" onClick={() => onNavigate('avance')}>
-                    Ir a Avance
-                  </button>
-                </div>
-              ) : (
-                <section id="followup-map-section" className="followup-map-section" aria-labelledby="followup-map-title">
-                  <div className="followup-map-section__heading">
-                    <div>
-                      <span className="followup-eyebrow">Exploración municipal</span>
-                      <h3 id="followup-map-title">Selecciona un municipio</h3>
-                    </div>
-                    <p>El color del mapa solo señala la selección; no representa el nivel de avance.</p>
-                  </div>
-                  <div className="followup-map-layout" id="followup-map">
-                    <NeutralMunicipalityMap
-                      municipalities={municipalities}
-                      selectedId={route.municipalityId}
-                      onSelect={(id) => navigate({ municipalityId: id, view: 'map' })}
-                    />
-                    <MunicipalityPlanCard
-                      municipality={municipality}
-                      hasData={hasMunicipalityData}
-                      onViewDetails={openMunicipalityDetail}
-                    />
-                  </div>
-                  <div className="followup-map-actions">
-                    <button
-                      type="button"
-                      className="followup-secondary-button"
-                      onClick={() => navigate({ municipalityId: null, view: 'map' }, 'replace')}
-                      disabled={!route.municipalityId}
-                    >
-                      Ver resumen regional
-                    </button>
-                  </div>
-                </section>
-              )}
-              <div className="followup-source-note">
-                <span>
-                  Fuente: hoja “Consolidado ” del archivo de seguimiento · Corte: {bundle.cutoffDate ?? 'Sin dato'} ·{' '}
-                  {bundle.records.length.toLocaleString('es-CO')} metas incluidas
-                </span>
-                <span>
-                  Una ejecución anual en blanco se muestra como 0 porque corresponde a una meta sin reporte de la alcaldía; la ausencia
-                  total de presupuesto conserva el aviso de disponibilidad.
-                </span>
+      {page !== 'inicio' ? (
+        <div className="followup-explorer-shell">
+          <section className="followup-explorer page-width" aria-labelledby="followup-region-title">
+            <header className="followup-section-heading">
+              <div>
+                <span className="followup-eyebrow">{page === 'metas' ? 'Detalle municipal' : 'Avance regional'}</span>
+                <h2 id="followup-region-title">
+                  {page === 'metas' ? 'Metas por frente temático' : 'Avance de los Planes de Desarrollo de la región'}
+                </h2>
               </div>
-            </>
-          ) : (
-            <div className="followup-data-loading" role={loadError ? 'alert' : 'status'} aria-live="polite">
-              {loadError ? (
-                <>
-                  <strong>No se pudieron cargar los datos de seguimiento.</strong>
-                  <span>Intenta de nuevo; el módulo documental permanece disponible debajo.</span>
-                  <button type="button" className="followup-secondary-button" onClick={() => setLoadAttempt((attempt) => attempt + 1)}>
-                    Reintentar carga
-                  </button>
-                </>
-              ) : (
-                <>
-                  <span className="followup-data-loading__pulse" aria-hidden="true" />
-                  <strong>Cargando los datos de seguimiento…</strong>
-                </>
-              )}
-            </div>
-          )}
-        </section>
-      </div>
+              <p>
+                {page === 'metas'
+                  ? 'Consulta el detalle de las metas del municipio seleccionado, organizado por los tres frentes temáticos priorizados.'
+                  : 'Explora los 11 municipios y compara los avances materiales y presupuestales disponibles de 2024 y 2025. Una ejecución sin reporte se muestra como 0; los municipios pendientes muestran “Los datos aún no están disponibles”.'}
+              </p>
+            </header>
+
+            {bundle ? (
+              <>
+                {page !== 'metas' && hasMunicipalityData ? (
+                  <RegionalIndicators records={metricRecords} scopeLabel={scopeLabel} />
+                ) : page !== 'metas' ? (
+                  <p className="followup-empty" role="status">
+                    Los datos aún no están disponibles.
+                  </p>
+                ) : null}
+                {page === 'metas' ? (
+                  <>
+                    <div className="followup-detail-filters" aria-label="Seleccionar municipio para consultar sus metas">
+                      <label>
+                        Municipio
+                        <select
+                          value={metasMunicipality?.id ?? ''}
+                          onChange={(event) => navigate({ municipalityId: event.target.value, view: 'detail' }, 'push')}
+                          disabled={municipalitiesWithData.length === 0}
+                        >
+                          {municipalitiesWithData.map((item) => (
+                            <option key={item.id} value={item.id}>
+                              {item.nombre}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                    {metasMunicipality ? (
+                      <MunicipalityPlanDetail
+                        municipality={metasMunicipality}
+                        records={metasRecords}
+                        allFrontCounts={bundle.quality.allFrontCounts[metasMunicipality.id] ?? {}}
+                        cutoffDate={bundle.cutoffDate}
+                        onBack={() => onNavigate('avance')}
+                      />
+                    ) : (
+                      <p className="followup-empty" role="status">
+                        Los datos de metas aún no están disponibles.
+                      </p>
+                    )}
+                  </>
+                ) : route.view === 'detail' && municipality ? (
+                  <MunicipalityPlanDetail
+                    municipality={municipality}
+                    records={recordsForMunicipality}
+                    allFrontCounts={bundle.quality.allFrontCounts[municipality.id] ?? {}}
+                    cutoffDate={bundle.cutoffDate}
+                    onBack={() => {
+                      navigate({ municipalityId: route.municipalityId, view: 'map' }, 'push')
+                      onNavigate('avance')
+                    }}
+                  />
+                ) : detailLoading ? (
+                  <LoadingMap visible label="Cargando datos" />
+                ) : (
+                  <section id="followup-map-section" className="followup-map-section" aria-labelledby="followup-map-title">
+                    <div className="followup-map-section__heading">
+                      <div>
+                        <span className="followup-eyebrow">Exploración municipal</span>
+                        <h3 id="followup-map-title">Selecciona un municipio</h3>
+                      </div>
+                      <p>El color del mapa solo señala la selección; no representa el nivel de avance.</p>
+                    </div>
+                    <div className="followup-map-layout" id="followup-map">
+                      <NeutralMunicipalityMap
+                        municipalities={municipalities}
+                        selectedId={route.municipalityId}
+                        onSelect={(id) => navigate({ municipalityId: id, view: 'map' })}
+                      />
+                      <MunicipalityPlanCard
+                        municipality={municipality}
+                        hasData={hasMunicipalityData}
+                        onViewDetails={openMunicipalityDetail}
+                      />
+                    </div>
+                    <div className="followup-map-actions">
+                      <button
+                        type="button"
+                        className="followup-secondary-button"
+                        onClick={() => navigate({ municipalityId: null, view: 'map' }, 'replace')}
+                        disabled={!route.municipalityId}
+                      >
+                        Ver resumen regional
+                      </button>
+                    </div>
+                  </section>
+                )}
+                <div className="followup-source-note">
+                  <span>
+                    Fuente: hoja “Consolidado ” del archivo de seguimiento · Corte: {bundle.cutoffDate ?? 'Sin dato'} ·{' '}
+                    {bundle.records.length.toLocaleString('es-CO')} metas incluidas
+                  </span>
+                  <span>
+                    Una ejecución anual en blanco se muestra como 0 porque corresponde a una meta sin reporte de la alcaldía; la ausencia
+                    total de presupuesto conserva el aviso de disponibilidad.
+                  </span>
+                </div>
+              </>
+            ) : (
+              <div className="followup-data-loading" role={loadError ? 'alert' : 'status'} aria-live="polite">
+                {loadError ? (
+                  <>
+                    <strong>No se pudieron cargar los datos de seguimiento.</strong>
+                    <span>Intenta de nuevo; el módulo documental permanece disponible debajo.</span>
+                    <button type="button" className="followup-secondary-button" onClick={() => setLoadAttempt((attempt) => attempt + 1)}>
+                      Reintentar carga
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <span className="followup-data-loading__pulse" aria-hidden="true" />
+                    <strong>Cargando los datos de seguimiento…</strong>
+                  </>
+                )}
+              </div>
+            )}
+          </section>
+        </div>
+      ) : null}
     </section>
   )
 }
