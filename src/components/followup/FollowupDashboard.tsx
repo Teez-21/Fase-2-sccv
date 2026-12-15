@@ -10,9 +10,11 @@ import { MunicipalityPlanDetail } from './MunicipalityPlanDetail'
 import { LoadingMap } from '../LoadingMap'
 import { NeutralMunicipalityMap } from './NeutralMunicipalityMap'
 import { RegionalIndicators } from './RegionalIndicators'
+import type { AppPage } from '../SiteNavigation'
 
 const municipalityBundle = availabilityData as DataBundle
 const municipalities = municipalityBundle.municipios
+type FollowupPage = Extract<AppPage, 'inicio' | 'avance' | 'metas'>
 
 function validRoute(route: FollowupRoute): FollowupRoute {
   const exists = route.municipalityId && municipalities.some((item) => item.id === route.municipalityId)
@@ -22,7 +24,7 @@ function validRoute(route: FollowupRoute): FollowupRoute {
   }
 }
 
-export function FollowupDashboard() {
+export function FollowupDashboard({ page, onNavigate }: { page: FollowupPage; onNavigate: (page: AppPage) => void }) {
   const [route, setRoute] = useState<FollowupRoute>(() => validRoute(readFollowupRoute()))
   const [bundle, setBundle] = useState<FollowupBundle | null>(null)
   const [loadError, setLoadError] = useState(false)
@@ -57,6 +59,7 @@ export function FollowupDashboard() {
     window.setTimeout(() => {
       setDetailLoading(false)
       navigate({ municipalityId: route.municipalityId, view: 'detail' }, 'push')
+      onNavigate('metas')
     }, 1000)
   }
 
@@ -106,7 +109,7 @@ export function FollowupDashboard() {
   }, [bundle, route])
 
   return (
-    <section className="followup-dashboard" aria-labelledby="followup-title">
+    <section className={`followup-dashboard followup-dashboard--${page}`} aria-labelledby="followup-title">
       <div className="followup-hero-shell">
         <div className="followup-hero page-width">
           <span className="followup-eyebrow">Sabana Centro Cómo Vamos · Observatorio de desarrollo municipal</span>
@@ -151,34 +154,48 @@ export function FollowupDashboard() {
         <section className="followup-explorer page-width" aria-labelledby="followup-region-title">
           <header className="followup-section-heading">
             <div>
-              <span className="followup-eyebrow">Avance regional</span>
-              <h2 id="followup-region-title">Avance de los Planes de Desarrollo de la región</h2>
+              <span className="followup-eyebrow">{page === 'metas' ? 'Detalle municipal' : 'Avance regional'}</span>
+              <h2 id="followup-region-title">
+                {page === 'metas' ? 'Metas por frente temático' : 'Avance de los Planes de Desarrollo de la región'}
+              </h2>
             </div>
             <p>
-              Explora los 11 municipios y compara los avances materiales y presupuestales disponibles de 2024 y 2025. Una ejecución sin
-              reporte se muestra como 0; los municipios pendientes muestran “Los datos aún no están disponibles”.
+              {page === 'metas'
+                ? 'Consulta el detalle de las metas del municipio seleccionado, organizado por los tres frentes temáticos priorizados.'
+                : 'Explora los 11 municipios y compara los avances materiales y presupuestales disponibles de 2024 y 2025. Una ejecución sin reporte se muestra como 0; los municipios pendientes muestran “Los datos aún no están disponibles”.'}
             </p>
           </header>
 
           {bundle ? (
             <>
-              {hasMunicipalityData ? (
+              {page !== 'metas' && hasMunicipalityData ? (
                 <RegionalIndicators records={metricRecords} scopeLabel={scopeLabel} />
-              ) : (
+              ) : page !== 'metas' ? (
                 <p className="followup-empty" role="status">
                   Los datos aún no están disponibles.
                 </p>
-              )}
+              ) : null}
               {route.view === 'detail' && municipality ? (
                 <MunicipalityPlanDetail
                   municipality={municipality}
                   records={recordsForMunicipality}
                   allFrontCounts={bundle.quality.allFrontCounts[municipality.id] ?? {}}
                   cutoffDate={bundle.cutoffDate}
-                  onBack={() => navigate({ municipalityId: route.municipalityId, view: 'map' }, 'push')}
+                  onBack={() => {
+                    navigate({ municipalityId: route.municipalityId, view: 'map' }, 'push')
+                    onNavigate('avance')
+                  }}
                 />
               ) : detailLoading ? (
                 <LoadingMap visible label="Cargando datos" />
+              ) : page === 'metas' ? (
+                <div className="followup-page-prompt">
+                  <strong>Selecciona un municipio desde la página Avance.</strong>
+                  <span>Después podrás consultar aquí sus metas por frente temático.</span>
+                  <button type="button" className="followup-primary-button" onClick={() => onNavigate('avance')}>
+                    Ir a Avance
+                  </button>
+                </div>
               ) : (
                 <section id="followup-map-section" className="followup-map-section" aria-labelledby="followup-map-title">
                   <div className="followup-map-section__heading">

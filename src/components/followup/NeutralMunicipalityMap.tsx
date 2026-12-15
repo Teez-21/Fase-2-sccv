@@ -71,7 +71,7 @@ export function NeutralMunicipalityMap({ municipalities, selectedId, onSelect }:
                 <path
                   d={d}
                   className={`followup-map__municipality ${selected ? 'is-selected' : ''}`}
-                  fill={selected ? '#008997' : '#c9dcda'}
+                  fill={selected ? '#67F2DB' : '#c9dcda'}
                   tabIndex={0}
                   role="button"
                   aria-label={`${municipality.nombre}, categoría ${municipality.categoria}, grupo ${municipality.grupo}`}

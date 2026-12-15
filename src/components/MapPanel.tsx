@@ -19,7 +19,7 @@ type Props = {
 const geo = geometry as FeatureCollection<Geometry>
 const colorScale = scaleLinear<string>()
   .domain([0, 2, 3, 4, 5, 7, 8])
-  .range(['#B3171F', '#E8590C', '#F2A20C', '#FBC80D', '#BCB82E', '#409975', '#008997'])
+  .range(['#B3171F', '#E8590C', '#F2A20C', '#FBC80D', '#BCB82E', '#409975', '#67F2DB'])
   .clamp(true)
 
 export function availabilityColor(available: number, maximum: number): string {
@@ -109,7 +109,7 @@ export function MapPanel({ municipalities, filters, selectedId, onSelect, onClos
                   ? 'url(#altPattern)'
                   : 'url(#noDataPattern)'
                 : singleDocumentFilter
-                  ? '#008997'
+                  ? '#67F2DB'
                   : availabilityColor(metric.available, metric.possible)
             const label = `${municipality.nombre}, ${metric.available} de ${metric.possible} documentos disponibles${metric.alternatives ? ` y ${metric.alternatives} alternativos` : ''}`
             return (
