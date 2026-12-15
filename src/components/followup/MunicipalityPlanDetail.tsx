@@ -141,7 +141,7 @@ function MetaComparison({ records }: { records: FollowupRecord[] }) {
   )
 }
 
-const ALL_FRONT_COLORS = ['#68D4B8', '#FB8C09', '#78bcb8', '#e47b50', '#7566a8']
+const ALL_FRONT_COLORS = ['#69A4D3', '#FB8C09', '#78bcb8', '#e47b50', '#7566a8']
 
 function SemiPie({ counts, ariaLabel }: { counts: Record<string, number>; ariaLabel: string }) {
   const reveal = useScrollReveal<HTMLDivElement>()
@@ -212,7 +212,7 @@ function ResponsibleBars({ records }: { records: FollowupRecord[] }) {
   const reveal = useScrollReveal<HTMLElement>()
   const items = Object.entries(countRecordField(records, 'responsibleSector')).sort((a, b) => b[1] - a[1])
   const maximum = Math.max(...items.map(([, count]) => count), 1)
-  const colors = ['#68D4B8', '#FB8C09', '#78bcb8', '#e47b50', '#7566a8']
+  const colors = ['#69A4D3', '#FB8C09', '#78bcb8', '#e47b50', '#7566a8']
   return (
     <section
       className={`followup-responsible-bars${reveal.isVisible ? ' is-visible' : ''}`}

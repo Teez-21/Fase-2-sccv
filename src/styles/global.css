@@ -5,10 +5,10 @@
   color: #333;
   background: #f3f8f7;
   font-synthesis: none;
-  /* Paleta basada en #68D4B8: acento por contraste de tono y
+  /* Paleta basada en #69A4D3: acento por contraste de tono y
      variantes claras/oscuras relacionadas con 61.8% y 38.2%. */
-  --teal: #68d4b8;
-  --teal-rgb: 104, 212, 184;
+  --teal: #69a4d3;
+  --teal-rgb: 105, 164, 211;
   --teal-light: #bce1db;
   --teal-dark: #006655;
   --teal-ink: #0b5045;

@@ -16,7 +16,7 @@ import { SiteNavigation, type AppPage } from './components/SiteNavigation'
 
 type View = 'map' | 'table'
 const bundle = data as DataBundle
-const gaugeColor = scaleLinear<string>().domain([0, 0.5, 1]).range(['#B3171F', '#FBC80D', '#68D4B8']).clamp(true)
+const gaugeColor = scaleLinear<string>().domain([0, 0.5, 1]).range(['#B3171F', '#FBC80D', '#69A4D3']).clamp(true)
 const wordpressOrigins = ['https://sabanacentrocomovamos.org', 'https://www.sabanacentrocomovamos.org'] as const
 
 function pageFromHash(): AppPage {
