@@ -432,18 +432,10 @@ function pieSlicePath(cx: number, cy: number, radius: number, startAngle: number
 }
 
 const executedFrontColors = ['#69A4D3', '#FB8C09', '#78bcb8']
-const socialSubclassificationColors = ['#69A4D3', '#78bcb8', '#FB8C09', '#d7c58c']
+const socialSubclassificationColors = ['#69A4D3', '#78bcb8', '#FB8C09', '#d7c58c', '#7566a8', '#e47b50', '#4e9f9a', '#b06f9c']
 
 function socialSubclassificationLabel(value: string | null | undefined): string {
-  const normalized = (value ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .toLowerCase()
-  if (normalized === 'salud') return 'Salud'
-  if (normalized === 'medio ambiente') return 'Medio ambiente'
-  if (normalized === 'cultura') return 'Cultura'
-  return 'Otros'
+  return value?.trim() || 'Sin dato'
 }
 
 const budgetMillionsFormat = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -547,7 +539,14 @@ function BudgetFrontPieChart({ records, unavailable, year }: { records: Followup
     endAngle: slice.endAngle + policyRotation,
   }))
   const policySlice = slices.find((slice) => slice.front === 'Políticas Sociales')
-  const socialRows = ['Salud', 'Medio ambiente', 'Cultura', 'Otros'].map((label) => ({
+  const socialLabels = Array.from(
+    new Set(
+      records
+        .filter((record) => record.front === 'Políticas Sociales')
+        .map((record) => socialSubclassificationLabel(record.socialSubclassification)),
+    ),
+  ).sort((a, b) => a.localeCompare(b, 'es'))
+  const socialRows = socialLabels.map((label) => ({
     label,
     total: totalForRecords(
       records.filter(
@@ -559,7 +558,12 @@ function BudgetFrontPieChart({ records, unavailable, year }: { records: Followup
   let socialAngle = 0
   const socialSlices = socialRows.map((row, index) => {
     const sweep = socialTotal > 0 ? (row.total / socialTotal) * 360 : 0
-    const slice = { ...row, startAngle: socialAngle, endAngle: socialAngle + sweep, color: socialSubclassificationColors[index] }
+    const slice = {
+      ...row,
+      startAngle: socialAngle,
+      endAngle: socialAngle + sweep,
+      color: socialSubclassificationColors[index % socialSubclassificationColors.length],
+    }
     socialAngle += sweep
     return slice
   })

@@ -1293,7 +1293,10 @@
 .followup-budget-pie__sublegend {
   display: grid;
   gap: 4px;
+  max-height: 4.25rem;
+  overflow-y: auto;
   margin-top: 10px;
+  padding-right: 5px;
   color: #657879;
   font-size: 0.62rem;
   line-height: 1.3;
@@ -1761,7 +1764,10 @@
 .followup-semi-pie__legend {
   display: grid;
   gap: 5px;
+  max-height: 4.35rem;
+  overflow-y: auto;
   margin-top: 2px;
+  padding-right: 5px;
 }
 .followup-semi-pie__legend > span {
   display: grid;

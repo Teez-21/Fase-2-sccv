@@ -348,3 +348,11 @@ Los cuatro gráficos presupuestales —ejecutado 2024, ejecutado 2025, programad
 ### Tooltip ubicado en el desglose — 16 de diciembre de 2026
 
 El tooltip de los segmentos de la torta secundaria ahora se posiciona dentro del contenedor del propio gráfico de **Desglose**, en lugar de aparecer sobre la torta principal. El encabezado visible se simplificó de **Desglose conectado** a **Desglose**. Se conserva el tooltip separado de la torta principal y la navegación por teclado.
+
+### Categorías completas y leyendas con scroll — 16 de diciembre de 2026
+
+El desglose de Políticas Sociales dejó de agrupar categorías en una lista fija: ahora genera una porción para cada subclasificación real encontrada en los datos. En el corte actual son ocho: Salud, Medio ambiente, Cultura, Educación, Inclusión y desarrollo social, Deporte y recreación, Mujer y género y Otros. Su leyenda muestra cuatro elementos simultáneamente y permite desplazarse verticalmente para consultar los demás.
+
+La leyenda de **Líneas estratégicas** en el dashboard también tiene desplazamiento vertical, con cinco elementos visibles al mismo tiempo. Las tortas conservan tooltips por segmento y las leyendas mantienen sus valores.
+
+La validación pasó con 20 pruebas, ESLint, Prettier, TypeScript, build de Vite y `git diff --check`. No se realizó commit ni push.
