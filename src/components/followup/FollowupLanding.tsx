@@ -6,12 +6,18 @@ import type { DataBundle } from '../../lib/types'
 type Municipality = DataBundle['municipios'][number]
 
 const sabanaGeometry = geometry as FeatureCollection<Geometry>
+const sabanaCentroIds = new Set(['25785', '25817', '25214', '25799', '25175', '25758', '25126', '25295', '25899', '25486', '25200'])
+const sabanaCentroFeatures = sabanaGeometry.features.filter((feature) => sabanaCentroIds.has(String(feature.properties?.codigo ?? '')))
+const sabanaCentroGeometry: FeatureCollection<Geometry> = {
+  type: 'FeatureCollection',
+  features: sabanaCentroFeatures,
+}
 const sabanaProjection = geoMercator().fitExtent(
   [
     [18, 10],
     [222, 140],
   ],
-  sabanaGeometry,
+  sabanaCentroGeometry,
 )
 const sabanaPath = geoPath(sabanaProjection)
 
@@ -61,12 +67,17 @@ export function FollowupLanding({ municipalities, onExplore }: { municipalities:
             <span className="followup-eyebrow">Seguimiento y transparencia ciudadana</span>
             <h1 id="followup-title">Sabana Centro en datos: ¿Cómo va el Plan de Desarrollo en tu municipio?</h1>
             <p>
-              Entiende cómo se gestiona tu territorio en los dos primeros años de gobierno (2024-2027) y sigue de cerca el cumplimiento de
+              Entiende cómo se gestionó tu territorio en los dos primeros años de gobierno (2024-2027) y sigue de cerca el cumplimiento de
               las metas locales de forma simple, visual y transparente.
             </p>
-            <button type="button" className="followup-landing__cta" onClick={onExplore}>
-              Explorar los datos por municipio <span aria-hidden="true">→</span>
-            </button>
+            <div className="followup-landing__hero-actions">
+              <button type="button" className="followup-landing__cta" onClick={onExplore}>
+                Explorar los datos por municipio <span aria-hidden="true">→</span>
+              </button>
+              <a className="followup-landing__cta followup-landing__cta--secondary" href="#plan-de-desarrollo">
+                ¿Qué es un Plan de Desarrollo Municipal? <span aria-hidden="true">↓</span>
+              </a>
+            </div>
           </div>
           <div className="followup-landing__hero-panel" aria-label="Resumen del periodo de seguimiento">
             <div className="followup-landing__hero-panel-top">
@@ -79,7 +90,7 @@ export function FollowupLanding({ municipalities, onExplore }: { municipalities:
               role="img"
               aria-label="Silueta de los municipios de Sabana Centro"
             >
-              {sabanaGeometry.features.map((feature, index) => (
+              {sabanaCentroFeatures.map((feature, index) => (
                 <path key={String(feature.properties?.codigo ?? index)} d={sabanaPath(feature) ?? ''} />
               ))}
             </svg>
@@ -101,8 +112,8 @@ export function FollowupLanding({ municipalities, onExplore }: { municipalities:
             <span className="followup-landing__kicker">¿Qué es Sabana Centro y a quiénes evalúa este portal?</span>
             <h2 id="sabana-centro-title">Una región unida por el territorio y el desarrollo</h2>
             <p>
-              Sabana Centro es una subregión clave de la Sabana de Bogotá integrada por 11 municipios. Aunque cada uno tiene sus propias
-              autoridades, comparten retos en movilidad, servicios públicos, medio ambiente y calidad de vida.
+              Sabana Centro es una subregión clave de Cundinamarca ubicada en la Sabana de Bogotá, integrada por 11 municipios. Aunque cada
+              uno tiene sus propias autoridades, comparten retos en movilidad, servicios públicos, medio ambiente y calidad de vida.
             </p>
             <p>
               Desde Sabana Centro Cómo Vamos hacemos seguimiento a las administraciones locales para revisar si sus compromisos se
@@ -176,10 +187,7 @@ export function FollowupLanding({ municipalities, onExplore }: { municipalities:
           <div className="followup-landing__section-intro">
             <span className="followup-landing__kicker">El engranaje público: ¿Cómo se conecta todo?</span>
             <h2 id="connection-title">De las grandes promesas a los resultados diarios</h2>
-            <p>
-              Para que las metas del municipio no se queden en el papel, la gestión pública avanza en una cadena de cinco pasos
-              interconectados.
-            </p>
+            <p>Para que las metas del municipio no se queden en el papel, la gestión pública avanza en una cadena de cinco pasos.</p>
           </div>
           <ol className="followup-landing__steps followup-landing__steps--five">
             {steps.map((step, index) => (
