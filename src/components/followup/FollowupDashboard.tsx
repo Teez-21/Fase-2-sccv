@@ -5,10 +5,8 @@ import { filterFollowupRecords } from '../../lib/followup-metrics'
 import type { FollowupBundle } from '../../lib/followup-types'
 import type { DataBundle } from '../../lib/types'
 import { readFollowupRoute, writeFollowupRoute, type FollowupRoute } from '../../lib/followup-url'
-import { MunicipalityPlanCard } from './MunicipalityPlanCard'
 import { MunicipalityPlanDetail } from './MunicipalityPlanDetail'
-import { LoadingMap } from '../LoadingMap'
-import { NeutralMunicipalityMap } from './NeutralMunicipalityMap'
+import { MunicipalitySelectionGrid } from './MunicipalitySelectionGrid'
 import { RegionalIndicators } from './RegionalIndicators'
 import type { AppPage } from '../SiteNavigation'
 
@@ -29,7 +27,6 @@ export function FollowupDashboard({ page, onNavigate }: { page: FollowupPage; on
   const [bundle, setBundle] = useState<FollowupBundle | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [loadAttempt, setLoadAttempt] = useState(0)
-  const [detailLoading, setDetailLoading] = useState(false)
   const previousRoute = useRef<FollowupRoute | null>(null)
   const municipality = municipalities.find((item) => item.id === route.municipalityId) ?? null
   const metricRecords = useMemo(
@@ -42,7 +39,6 @@ export function FollowupDashboard({ page, onNavigate }: { page: FollowupPage; on
     [bundle, route.municipalityId],
   )
   const scopeLabel = municipality ? `Indicadores de ${municipality.nombre}` : 'Indicadores regionales · 7 municipios'
-  const hasMunicipalityData = !route.municipalityId || metricRecords.length > 0
   const recordsForMunicipality = useMemo(
     () => (bundle && route.municipalityId ? filterFollowupRecords(bundle.records, { municipalityId: route.municipalityId }) : []),
     [bundle, route.municipalityId],
@@ -59,15 +55,6 @@ export function FollowupDashboard({ page, onNavigate }: { page: FollowupPage; on
     const safeRoute = validRoute(next)
     setRoute(safeRoute)
     writeFollowupRoute(safeRoute, historyMode)
-  }
-
-  function openMunicipalityDetail() {
-    setDetailLoading(true)
-    window.setTimeout(() => {
-      setDetailLoading(false)
-      navigate({ municipalityId: route.municipalityId, view: 'detail' }, 'push')
-      onNavigate('metas')
-    }, 1000)
   }
 
   useEffect(() => {
@@ -178,7 +165,7 @@ export function FollowupDashboard({ page, onNavigate }: { page: FollowupPage; on
 
             {bundle ? (
               <>
-                {page !== 'metas' && hasMunicipalityData ? (
+                {page !== 'metas' && metricRecords.length > 0 ? (
                   <RegionalIndicators records={metricRecords} scopeLabel={scopeLabel} />
                 ) : page !== 'metas' ? (
                   <p className="followup-empty" role="status">
@@ -210,6 +197,7 @@ export function FollowupDashboard({ page, onNavigate }: { page: FollowupPage; on
                         allFrontCounts={bundle.quality.allFrontCounts[metasMunicipality.id] ?? {}}
                         cutoffDate={bundle.cutoffDate}
                         onBack={() => onNavigate('avance')}
+                        showDashboard={false}
                       />
                     ) : (
                       <p className="followup-empty" role="status">
@@ -223,13 +211,12 @@ export function FollowupDashboard({ page, onNavigate }: { page: FollowupPage; on
                     records={recordsForMunicipality}
                     allFrontCounts={bundle.quality.allFrontCounts[municipality.id] ?? {}}
                     cutoffDate={bundle.cutoffDate}
+                    onExplore={() => onNavigate('metas')}
                     onBack={() => {
                       navigate({ municipalityId: route.municipalityId, view: 'map' }, 'push')
                       onNavigate('avance')
                     }}
                   />
-                ) : detailLoading ? (
-                  <LoadingMap visible label="Cargando datos" />
                 ) : (
                   <section id="followup-map-section" className="followup-map-section" aria-labelledby="followup-map-title">
                     <div className="followup-map-section__heading">
@@ -237,19 +224,27 @@ export function FollowupDashboard({ page, onNavigate }: { page: FollowupPage; on
                         <span className="followup-eyebrow">Exploración municipal</span>
                         <h3 id="followup-map-title">Selecciona un municipio</h3>
                       </div>
-                      <p>El color del mapa solo señala la selección; no representa el nivel de avance.</p>
+                      <p>Selecciona una tarjeta para consultar el avance del municipio; el color solo indica la selección.</p>
                     </div>
-                    <div className="followup-map-layout" id="followup-map">
-                      <NeutralMunicipalityMap
+                    <div className="followup-municipality-selection" id="followup-map">
+                      <MunicipalitySelectionGrid
                         municipalities={municipalities}
                         selectedId={route.municipalityId}
-                        onSelect={(id) => navigate({ municipalityId: id, view: 'map' })}
+                        onSelect={(id) => navigate({ municipalityId: id, view: 'detail' }, 'push')}
                       />
-                      <MunicipalityPlanCard
-                        municipality={municipality}
-                        hasData={hasMunicipalityData}
-                        onViewDetails={openMunicipalityDetail}
-                      />
+                      <div className="followup-municipality-explainers" aria-label="Ayudas sobre clasificación municipal">
+                        <details>
+                          <summary>¿Qué es grupo?</summary>
+                          <p>Es la agrupación de municipios con capacidades financieras similares.</p>
+                        </details>
+                        <details>
+                          <summary>¿Qué es categoría?</summary>
+                          <p>
+                            Es la clasificación de la Contaduría General de la Nación según los recursos financieros asignados a cada
+                            municipio: Especial tiene más recursos y sexta tiene menos.
+                          </p>
+                        </details>
+                      </div>
                     </div>
                     <div className="followup-map-actions">
                       <button

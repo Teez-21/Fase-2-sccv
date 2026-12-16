@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 
 export type AppPage = 'inicio' | 'avance' | 'metas' | 'disponibilidad'
 
@@ -16,6 +17,22 @@ const items: Array<{ id: AppPage; label: string; description: string }> = [
 
 export function SiteNavigation({ activePage, onNavigate }: Props) {
   const activeTabRef = useRef<HTMLButtonElement>(null)
+  const tabsRef = useRef<HTMLElement>(null)
+  const [pill, setPill] = useState<{ left: number; width: number } | null>(null)
+
+  useLayoutEffect(() => {
+    const updatePill = () => {
+      const tabs = tabsRef.current
+      const activeTab = activeTabRef.current
+      if (!tabs || !activeTab) return
+      const tabsRect = tabs.getBoundingClientRect()
+      const tabRect = activeTab.getBoundingClientRect()
+      setPill({ left: tabRect.left - tabsRect.left + tabs.scrollLeft, width: tabRect.width })
+    }
+    updatePill()
+    window.addEventListener('resize', updatePill)
+    return () => window.removeEventListener('resize', updatePill)
+  }, [activePage])
 
   useEffect(() => {
     activeTabRef.current?.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' })
@@ -24,7 +41,14 @@ export function SiteNavigation({ activePage, onNavigate }: Props) {
   return (
     <header className="site-navigation">
       <div className="site-navigation__inner page-width">
-        <nav className="site-navigation__tabs" aria-label="Navegación principal">
+        <nav className="site-navigation__tabs" aria-label="Navegación principal" ref={tabsRef}>
+          {pill ? (
+            <span
+              className="site-navigation__pill"
+              aria-hidden="true"
+              style={{ '--pill-left': `${pill.left}px`, '--pill-width': `${pill.width}px` } as CSSProperties}
+            />
+          ) : null}
           {items.map((item) => (
             <button
               type="button"

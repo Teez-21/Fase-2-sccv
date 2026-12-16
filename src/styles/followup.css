@@ -253,6 +253,181 @@
 .followup-map-section__heading {
   margin-bottom: 18px;
 }
+.followup-municipality-selection {
+  display: grid;
+  gap: 18px;
+}
+.followup-municipality-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.followup-municipality-card {
+  position: relative;
+  display: grid;
+  min-height: 118px;
+  overflow: hidden;
+  justify-items: start;
+  align-content: center;
+  gap: 5px;
+  border: 1px solid #d6e4e2;
+  border-radius: 14px;
+  padding: 18px 20px;
+  background: #f2fbf9;
+  color: #315a5b;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 70, 78, 0.045);
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+.followup-municipality-card::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--teal);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.followup-municipality-card:hover,
+.followup-municipality-card:focus-visible,
+.followup-municipality-card.is-selected {
+  border-color: var(--teal);
+  color: #fff;
+  box-shadow: 0 12px 26px rgba(0, 102, 85, 0.18);
+  transform: translateY(-3px);
+}
+.followup-municipality-card:hover::before,
+.followup-municipality-card:focus-visible::before,
+.followup-municipality-card.is-selected::before {
+  transform: scaleX(1);
+}
+.followup-municipality-card > * {
+  position: relative;
+  z-index: 1;
+}
+.followup-municipality-card__eyebrow {
+  color: #6a8181;
+  font-size: 0.61rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 180ms ease;
+}
+.followup-municipality-card strong {
+  font-family: Lato, sans-serif;
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  line-height: 1.05;
+}
+.followup-municipality-card__meta {
+  color: #6a8181;
+  font-size: 0.67rem;
+  transition: color 180ms ease;
+}
+.followup-municipality-card:hover .followup-municipality-card__eyebrow,
+.followup-municipality-card:focus-visible .followup-municipality-card__eyebrow,
+.followup-municipality-card.is-selected .followup-municipality-card__eyebrow,
+.followup-municipality-card:hover .followup-municipality-card__meta,
+.followup-municipality-card:focus-visible .followup-municipality-card__meta,
+.followup-municipality-card.is-selected .followup-municipality-card__meta {
+  color: rgba(255, 255, 255, 0.78);
+}
+.followup-municipality-card:focus-visible {
+  outline: 3px solid rgba(251, 140, 9, 0.65);
+  outline-offset: 3px;
+}
+.followup-municipality-card__arrow {
+  position: absolute !important;
+  right: 16px;
+  bottom: 11px;
+  z-index: 2 !important;
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 1rem;
+  line-height: 1;
+  opacity: 0.58;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+.followup-municipality-card:hover .followup-municipality-card__arrow,
+.followup-municipality-card:focus-visible .followup-municipality-card__arrow,
+.followup-municipality-card.is-selected .followup-municipality-card__arrow {
+  opacity: 1;
+  transform: translate(2px, -2px);
+}
+.followup-municipality-explainers {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 2px;
+}
+.followup-municipality-explainers details {
+  position: relative;
+  min-width: 170px;
+}
+.followup-municipality-explainers summary {
+  min-height: 42px;
+  border: 1px solid #c8dbd8;
+  border-radius: 8px;
+  padding: 11px 14px;
+  background: #fff;
+  color: var(--teal-dark);
+  cursor: pointer;
+  font:
+    800 0.74rem Lato,
+    sans-serif;
+  list-style: none;
+  text-align: center;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+.followup-municipality-explainers summary::-webkit-details-marker {
+  display: none;
+}
+.followup-municipality-explainers summary::after {
+  margin-left: 7px;
+  content: '＋';
+  font-size: 0.85rem;
+}
+.followup-municipality-explainers details[open] summary {
+  background: var(--teal);
+  color: #fff;
+  transform: translateY(-2px);
+}
+.followup-municipality-explainers details[open] summary::after {
+  content: '−';
+}
+.followup-municipality-explainers summary:focus-visible {
+  outline: 3px solid rgba(251, 140, 9, 0.65);
+  outline-offset: 3px;
+}
+.followup-municipality-explainers details p {
+  position: absolute;
+  right: 0;
+  z-index: 5;
+  width: min(280px, 72vw);
+  margin: 7px 0 0;
+  border: 1px solid #d6e4e2;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #fff;
+  box-shadow: 0 12px 24px rgba(0, 70, 78, 0.12);
+  color: #526b6b;
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
 .followup-map-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 294px;
@@ -565,6 +740,15 @@
   color: var(--teal-dark);
   font-size: 0.84rem;
 }
+.followup-detail__explore-action {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+.followup-detail__explore-action .followup-primary-button {
+  width: auto;
+  margin-top: 0;
+}
 .followup-meta-chart,
 .followup-meta-table {
   margin-top: 22px;
@@ -654,13 +838,20 @@
   grid-template-areas:
     'gauge gauge'
     'stacked outcome'
-    'budget-executed budget-programmed';
+    'budget-2024 budget-2025'
+    'budget-bars-2024 budget-bars-2025';
 }
-.followup-progress-data .followup-budget-chart--executed {
-  grid-area: budget-executed;
+.followup-progress-data .followup-budget-chart--2024 {
+  grid-area: budget-2024;
 }
-.followup-progress-data .followup-budget-chart--programmed {
-  grid-area: budget-programmed;
+.followup-progress-data .followup-budget-chart--2025 {
+  grid-area: budget-2025;
+}
+.followup-progress-data .followup-budget-bars--2024 {
+  grid-area: budget-bars-2024;
+}
+.followup-progress-data .followup-budget-bars--2025 {
+  grid-area: budget-bars-2025;
 }
 .followup-responsible-bars,
 .followup-budget-chart {
@@ -881,20 +1072,111 @@
   height: 11px;
   border-radius: 50%;
 }
+.followup-budget-bars {
+  position: relative;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e1e9e7;
+  border-radius: 15px;
+  background: #fbfcfa;
+}
+.followup-budget-bars__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+  color: #657879;
+  font-size: 0.63rem;
+}
+.followup-budget-bars__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.followup-budget-bars__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.followup-budget-bars__swatch--programmed {
+  background: #bce1db;
+}
+.followup-budget-bars__swatch--executed {
+  background: var(--teal);
+}
+.followup-budget-bars__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 7px;
+  overflow: visible;
+}
+.followup-budget-bars__tooltip {
+  position: absolute;
+  top: 66px;
+  right: 16px;
+  z-index: 3;
+  max-width: 190px;
+  text-align: left;
+}
+.followup-budget-bars__gridline line {
+  stroke: #dce7e3;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.followup-budget-bars__gridline text {
+  fill: #738383;
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.followup-budget-bars__axis {
+  stroke: #78918e;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.followup-budget-bars__bar {
+  cursor: help;
+  outline: none;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  transition:
+    filter 160ms ease,
+    transform 160ms ease;
+}
+.followup-budget-bars__bar--programmed {
+  fill: #bce1db;
+}
+.followup-budget-bars__bar--executed {
+  fill: var(--teal);
+}
+.followup-budget-bars__bar:hover,
+.followup-budget-bars__bar:focus-visible {
+  filter: brightness(0.82);
+  transform: scaleX(1.12);
+}
+.followup-budget-bars__label {
+  fill: #526b6b;
+  font-size: 8px;
+  font-weight: 800;
+}
 .followup-budget-pie__layout {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(210px, 0.9fr) minmax(190px, 1.1fr);
-  gap: 18px;
+  grid-template-columns: minmax(220px, 1.05fr) minmax(190px, 0.95fr);
+  gap: 24px;
   align-items: center;
   margin-top: 14px;
 }
 .followup-budget-pie__chart {
+  position: relative;
+  z-index: 1;
   min-width: 0;
   text-align: center;
 }
 .followup-budget-pie__chart svg {
   display: block;
-  width: min(100%, 260px);
+  width: min(100%, 250px);
   height: auto;
   margin-inline: auto;
   overflow: visible;
@@ -929,13 +1211,56 @@
   font-size: 10px;
   font-weight: 900;
 }
+.followup-budget-pie__total {
+  display: grid;
+  gap: 2px;
+  margin-top: 3px;
+  color: #657879;
+  font-size: 0.7rem;
+  line-height: 1.25;
+}
+.followup-budget-pie__total strong {
+  color: #315a5b;
+  font-family: Lato, sans-serif;
+  font-size: 0.95rem;
+}
+.followup-budget-pie__tooltip,
+.followup-budget-bars__tooltip {
+  display: grid;
+  gap: 3px;
+  border: 1px solid var(--yellow);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #315a5b;
+  color: #fffefa;
+  box-shadow: 0 8px 18px rgba(0, 70, 78, 0.16);
+  font-size: 0.64rem;
+  line-height: 1.25;
+  pointer-events: none;
+}
+.followup-budget-pie__tooltip {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  max-width: 150px;
+  text-align: left;
+}
+.followup-budget-pie__tooltip strong,
+.followup-budget-bars__tooltip strong {
+  color: var(--yellow);
+  font-size: 0.68rem;
+}
+.followup-budget-pie__tooltip span,
+.followup-budget-bars__tooltip span {
+  color: rgba(255, 253, 248, 0.88);
+}
 .followup-budget-pie__detail {
   position: relative;
+  z-index: 1;
   min-width: 0;
-  padding: 16px;
-  border: 1px solid #e1e9e7;
-  border-radius: 12px;
-  background: #f2f7f5;
+  padding: 8px 0;
+  text-align: center;
 }
 .followup-budget-pie__detail h5 {
   margin: 0;
@@ -947,12 +1272,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 112px;
   margin-top: 12px;
-  padding: 14px;
-  border: 1px dashed #a8b6b4;
-  border-radius: 50%;
-  background: #fffefa;
+  padding: 0;
   color: #657879;
   text-align: center;
 }
@@ -964,8 +1285,9 @@
 }
 .followup-budget-pie__placeholder svg {
   display: block;
-  width: 132px;
-  height: 132px;
+  width: min(100%, 164px);
+  height: auto;
+  margin-inline: auto;
   overflow: visible;
 }
 .followup-budget-pie__sublegend {
@@ -994,12 +1316,31 @@
   font-size: 0.72rem;
   text-align: center;
 }
-.followup-budget-pie__connector {
+.followup-budget-pie__detail-total {
+  margin: 10px 0 0;
+  color: #315a5b;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+.followup-budget-pie__connectors {
   position: absolute;
-  top: 50%;
-  left: -19px;
-  width: 19px;
-  border-top: 1px solid #a8b6b4;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.followup-budget-pie__connector {
+  fill: none;
+  stroke: #8da7a3;
+  stroke-width: 0.45;
+  vector-effect: non-scaling-stroke;
+}
+.followup-budget-chart__unit-note {
+  margin: 8px 0 0;
+  color: #657879;
+  font-size: 0.64rem;
+  line-height: 1.4;
 }
 .followup-budget-chart__axis-labels {
   display: flex;
@@ -1756,6 +2097,9 @@
   .followup-indicators__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .followup-municipality-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .followup-map-layout {
     grid-template-columns: 1fr;
   }
@@ -1853,6 +2197,9 @@
   .followup-map-section {
     padding-top: 45px;
   }
+  .followup-municipality-grid {
+    grid-template-columns: 1fr;
+  }
   .followup-map-wrap {
     padding: 7px;
   }
@@ -1908,8 +2255,10 @@
       'gauge'
       'stacked'
       'outcome'
-      'budget-executed'
-      'budget-programmed';
+      'budget-2024'
+      'budget-2025'
+      'budget-bars-2024'
+      'budget-bars-2025';
     grid-template-columns: 1fr;
   }
   .followup-general-data__visuals--overview {
@@ -1924,13 +2273,8 @@
   .followup-budget-pie__layout {
     grid-template-columns: 1fr;
   }
-  .followup-budget-pie__connector {
-    top: -13px;
-    left: 50%;
-    width: 0;
-    height: 13px;
-    border-top: 0;
-    border-left: 1px solid #a8b6b4;
+  .followup-budget-pie__connectors {
+    display: none;
   }
   .followup-general-data__supporting-metrics {
     grid-template-columns: 1fr;

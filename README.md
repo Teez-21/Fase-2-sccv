@@ -98,7 +98,7 @@ La actualización de la comparación municipal reemplaza las barras de una meta 
 
 El dashboard gráfico de **Avance de las Metas** conserva cinco visualizaciones compactas. El _half-donut gauge_ usa un arco exterior cyan (`#69A4D3`) que recorre toda la semicircunferencia para representar el **Total de metas** de las cinco categorías del Excel, y un arco interior amarillo (`#FB8C09`) proporcional a **Metas en los tres frentes**; ambos arcos son concéntricos, no tienen relleno interior y terminan con extremos redondeados. Las barras apiladas de **No programadas 2024** y **No programadas 2025** usan como total únicamente las metas en los tres frentes detallados: el segmento amarillo es el conteo no programado y el segmento cyan claro es el restante. Finalmente, las barras horizontales comparan por año **Sin avance** (cyan) y **Sin ejecución presupuestal** (amarillo). El promedio municipal y **Sin asignación presupuestal** permanecen como métricas auxiliares para no perder información. En responsive, los gráficos pasan a una columna y conservan etiquetas y valores legibles.
 
-La composición de **Avance de las Metas** coloca arriba el gauge de total y tres frentes, seguido por las metas no programadas y las metas sin avance y sin ejecución. Debajo se añade una torta de presupuesto ejecutado por frente temático, acumulada para 2024 y 2025, con las tres categorías priorizadas. La porción de Políticas Sociales queda conectada a un subgráfico que desagrega Salud, Medio ambiente, Cultura y Otros con los datos de la versión 2. A su lado se conserva el gráfico de barras de presupuesto programado por frente temático para 2024 y 2025, con la línea naranja de promedio por meta. La tarjeta de porcentaje de avance promedio del municipio se mantiene debajo de los gráficos, junto con la métrica de metas sin asignación presupuestal.
+La composición de **Avance de las Metas** coloca arriba el gauge de total y tres frentes, seguido por las metas no programadas y las metas sin avance y sin ejecución. Debajo se presentan dos gráficos presupuestales con la misma composición de tortas: una torta principal por frente temático, con la porción de Políticas Sociales separada, dos líneas de conexión hacia sus bordes y una segunda torta que desagrega Salud, Medio ambiente, Cultura y Otros con los datos de la versión 2. El total y su título aparecen debajo de cada torta; la leyenda incluye la aclaración de que los valores están expresados en millones de pesos colombianos. La tarjeta de porcentaje de avance promedio del municipio se mantiene debajo de los gráficos, junto con la métrica de metas sin asignación presupuestal.
 
 La nueva sección **Datos generales** presenta dos medias lunas: distribución de metas por frente temático y distribución por `Línea Estratégica`. También muestra un gráfico horizontal de la cantidad de metas por `Responsable Agrupado`, con el título visible **Sector encargado de las metas**. La longitud de cada barra es proporcional a la cantidad de metas a cargo y los sectores alternan colores de la paleta menta/naranja para facilitar la comparación. Todos estos campos se leen directamente de la fuente Excel y las categorías sin valor se agrupan como **Sin dato**.
 
@@ -108,13 +108,13 @@ El pipeline `scripts/build-followup-data.ts` conserva en cada registro los campo
 
 El módulo de seguimiento carga `src/data/seguimiento.json` como un recurso separado para no inflar innecesariamente el JavaScript principal. La petición tiene un límite de 15 segundos: si el recurso no responde, se cancela la carga, se muestra un mensaje de error y se habilita **Reintentar carga**. Esto evita que una demora de red, un bloqueo del iframe o un servidor que no responda deje la interfaz indefinidamente en “Cargando los datos de seguimiento…”.
 
-El gráfico de presupuesto programado agrupa por `Frente Temático` y por año. Sus barras representan la suma de `Presupuesto programado` de cada frente y la línea naranja conecta el promedio por meta; los valores faltantes aportan cero al total y la cantidad de metas del denominador no se reduce. El gráfico de presupuesto ejecutado ahora es una torta agregada 2024–2025: cada porción representa la suma de `Presupuesto ejecutado` de una de las tres categorías priorizadas y se muestra el total en el centro. Todos los valores monetarios se formatean como pesos colombianos.
+Los gráficos de presupuesto programado y ejecutado agrupan por `Frente Temático` y acumulan 2024–2025. Cada torta representa la suma de su columna presupuestal para las tres categorías priorizadas; Políticas Sociales se muestra separada y conectada a su desglose por subclasificación. Los valores faltantes aportan cero al total y la cantidad de metas del denominador no se reduce. Todos los importes se muestran en millones de pesos colombianos.
 
 La animación de las barras presupuestales debe controlar directamente la propiedad `height`; no se debe dejar una transformación permanente `scaleY(0)` en la barra, porque la haría invisible después de la animación. El gauge debe conservar el área `gauge` antes de `stacked` y `outcome` en la cuadrícula responsive. Las clases y áreas CSS de estos gráficos están en `src/styles/followup.css` y el marcado se encuentra en `MunicipalityPlanDetail.tsx`.
 
 Los segmentos y barras del dashboard tienen una microinteracción accesible con cursor o foco de teclado: se amplían levemente, oscurecen su propio color y muestran el porcentaje correspondiente. Los arcos del gauge también tienen una transición de énfasis y un texto alternativo mediante tooltip. Las animaciones de entrada del gauge, la media luna, las barras del dashboard y las barras de **Avance de las metas** se activan con `IntersectionObserver` cuando cada bloque entra en el viewport durante el scroll, para que el usuario pueda percibirlas en el momento de lectura.
 
-Los puntos de la línea naranja del gráfico de presupuesto programado muestran el promedio por meta en una ventana emergente ampliada. La torta de presupuesto ejecutado muestra el valor de cada porción mediante tooltip accesible y foco de teclado.
+Las porciones de ambas tortas muestran el valor de cada frente mediante tooltip accesible y foco de teclado; la segunda torta repite esta interacción para cada subclasificación de Políticas Sociales.
 
 Los números de los acelerómetros regionales se desplazan hacia abajo y se reserva espacio adicional bajo el arco para evitar que se superpongan con el punto central del indicador o con la descripción.
 
@@ -235,7 +235,13 @@ Pasaron 19 pruebas, ESLint, Prettier, TypeScript mediante `pnpm build` (`tsc -b`
 
 La torta de **Presupuesto ejecutado por frente temático** y la gráfica de **Presupuesto programado por frente temático** comparten la regla de disponibilidad presupuestal del dashboard municipal. Si todas las metas del municipio tienen el presupuesto programado vacío o igual a cero en 2024 y 2025, ambas visualizaciones no muestran datos: se reemplazan por un panel gris oscuro con el mensaje exacto **«Los datos de presupuesto no están disponibles en este momento»**. Esta condición se limita a la ausencia total de asignación presupuestal; no convierte en indisponible una gráfica cuando solo falta una parte de sus valores.
 
-Cuando hay datos, la torta ejecutada usa el acumulado 2024–2025 por frente y mantiene la categoría de Políticas Sociales conectada al subgráfico de Salud, Medio ambiente, Cultura y Otros. La gráfica programada conserva barras por año y su línea naranja de promedio por meta, con las dos escalas identificadas y separación suficiente para etiquetas y valores.
+Cuando hay datos, las tortas ejecutada y programada usan el acumulado 2024–2025 por frente y mantienen la categoría de Políticas Sociales conectada mediante dos líneas a la torta de Salud, Medio ambiente, Cultura y Otros. Los totales quedan debajo del gráfico y la aclaración de unidades queda debajo de la leyenda.
+
+### Ajuste de gráficos presupuestales — 16 de diciembre de 2026
+
+Por solicitud del usuario, se reemplazó la composición anterior —torta ejecutada junto a un panel de desglose y barras para presupuesto programado— por una composición consistente en ambos indicadores. El segmento de Políticas Sociales se separa ligeramente de la torta principal y dos líneas visuales apuntan desde sus bordes hacia la torta secundaria de subclasificaciones. El total dejó de estar dentro del círculo y ahora aparece debajo de cada gráfico. Los importes se convierten visualmente a millones de pesos colombianos y la aclaración se muestra debajo de la leyenda.
+
+Se modificaron `src/components/followup/MunicipalityPlanDetail.tsx`, `src/styles/followup.css` y este README. La validación posterior pasó: `pnpm test` (20 pruebas), `pnpm lint`, `pnpm format:check`, `pnpm build` y `git diff --check`. No se hizo commit ni push de este ajuste visual.
 
 ### Registro de cambios y ejecuciones — 16 de diciembre de 2026
 
@@ -276,3 +282,69 @@ El menú principal ahora distribuye sus cuatro destinos en botones de igual anch
 Se aplicó Ponytail con criterio conservador: se eliminó `src/components/MunicipalityList.tsx` porque no tenía imports ni callers en la aplicación actual, y se retiraron únicamente reglas CSS huérfanas asociadas a la marca, el encabezado antiguo, el pie de página obsoleto y selectores de componentes que ya no se renderizan. No se eliminaron validaciones, pruebas, accesibilidad, seguridad, manejo de errores, datos generados, compatibilidad con iframe ni lógica de navegación. Durante la limpieza se repararon selectores y cierres CSS afectados por la eliminación; Prettier se ejecutó después de esa reparación.
 
 La comprobación local final pasó con `pnpm format:check`, `pnpm test -- --run` (19 pruebas), `pnpm lint`, `pnpm build` y `git diff --check`. No se hizo commit, push ni publicación. No se realizó todavía una auditoría visual completa en el preview ni una prueba de incrustación real en WordPress; esas son las comprobaciones pendientes y constituyen el riesgo residual de esta limpieza.
+
+### Reorganización de Avance y exploración detallada — 16 de diciembre de 2026
+
+El dashboard municipal ahora permanece dentro de la pestaña **Avance** después de seleccionar un municipio y abrir “Ver avance del plan de desarrollo”; ya no cambia automáticamente a la pestaña de metas. La pestaña **Metas por frente temático** quedó reservada para la sección **Exploración detallada**, con filtro municipal, filtro por frente y búsqueda de meta o indicador. El municipio seleccionado se conserva mediante `planMunicipio` y `planVista` en la URL.
+
+Se añadió al final del dashboard municipal el botón inferior derecho **“Ir a exploración detallada”**. Este botón lleva a la pestaña de metas con la tabla ya filtrada por el municipio seleccionado. Se actualizó `FollowupDashboard.tsx`, `MunicipalityPlanDetail.tsx` y `followup.css`. La validación pasó con `pnpm test` (20 pruebas), `pnpm lint`, `pnpm format:check`, `pnpm build` y `git diff --check`. La navegación se comprobó en la previsualización con Tocancipá: el dashboard permaneció en Avance y la tabla abrió en Metas con Tocancipá seleccionado. No se hizo commit ni push de este ajuste.
+
+### Selector municipal por tarjetas en Avance — 16 de diciembre de 2026
+
+En la pestaña **Avance**, el selector tipo mapa de la exploración municipal se reemplazó por una página dinámica con tarjetas anchas para los 11 municipios. Cada tarjeta muestra el nombre, categoría y grupo; al pasar el cursor, recibir foco o quedar seleccionada, se rellena con una microanimación horizontal usando el color teal de la página. Las tarjetas conservan `aria-pressed`, navegación por teclado, foco visible y adaptación responsive a tres, dos y una columna.
+
+Este cambio solo afecta el selector municipal del seguimiento en `FollowupDashboard.tsx` y añade `MunicipalitySelectionGrid.tsx` y sus estilos en `followup.css`. El mapa de disponibilidad documental y sus componentes no fueron tocados. La validación posterior pasó con `pnpm test` (20 pruebas), `pnpm lint`, `pnpm format:check`, `pnpm build` y `git diff --check`. No se hizo commit ni push.
+
+### Actualización del selector municipal por tarjetas — 16 de diciembre de 2026
+
+La pestaña **Avance** ahora usa tarjetas anchas para seleccionar los 11 municipios. Cada tarjeta es un control de acción accesible: al pulsarla abre directamente el dashboard municipal en la misma pestaña mediante `planMunicipio` y `planVista=detalle`; ya no requiere un botón intermedio. Se eliminó del selector el bloque inferior **Municipio seleccionado** y el botón **Ver avance del plan de desarrollo**. Las tarjetas conservan el relleno animado al pasar el cursor, el estado seleccionado, el foco visible, `aria-pressed` y una flecha circular en negativo en la esquina inferior derecha para comunicar la navegación.
+
+Debajo de las tarjetas se añadieron dos ayudas desplegables accesibles, **¿Qué es grupo?** y **¿Qué es categoría?**, reutilizando el contenido metodológico del módulo de disponibilidad documental sin modificar ese mapa ni sus componentes. Las ayudas se presentan como controles `details/summary`, con foco visible y comportamiento responsive.
+
+Durante esta modificación se corrigió también una referencia residual a `hasMunicipalityData` en `FollowupDashboard.tsx`, reemplazándola por la comprobación de registros filtrados disponibles. Se ejecutó Prettier y la validación completa: `pnpm test` (20 pruebas exitosas), `pnpm lint`, `pnpm format:check`, `pnpm build` y `git diff --check`. El build regeneró los datos de seguimiento con 1.826 metas y mantuvo incluida la fila 3160. Estos cambios permanecen únicamente locales: no se realizó commit, push ni publicación.
+
+### Conectores presupuestales y navegación fluida — 16 de diciembre de 2026
+
+Se corrigió la composición de las gráficas presupuestales por frente temático. Las líneas ya no usan posiciones fijas: ahora se calculan a partir de los dos ángulos que delimitan la sección **Políticas Sociales** de la primera torta y terminan en el borde de la torta de desglose. El overlay SVG mantiene las conexiones alineadas en escritorio y se oculta cuando las tortas se apilan en pantallas pequeñas para evitar trazos incorrectos entre columnas inexistentes.
+
+El menú superior incorpora una animación tipo **tap pill glide**. Una pastilla activa mide la pestaña seleccionada y se desplaza suavemente entre **Inicio**, **Avance**, **Metas por frente temático** y **Mapa de disponibilidad**. La interacción conserva los estados de teclado, `aria-current`, desplazamiento horizontal en móvil y desactiva la transición cuando el usuario tiene activado `prefers-reduced-motion`.
+
+Se ejecutaron `pnpm test` (20 pruebas exitosas), `pnpm lint`, `pnpm format:check`, `pnpm build` y `git diff --check`. El build mantuvo la regeneración de 1.826 metas y la fila 3160 incluida. Los cambios permanecen locales; no se realizó commit, push ni publicación.
+
+### Ajuste del indicador del menú superior — 16 de diciembre de 2026
+
+Por decisión de diseño, la pastilla redondeada del menú se reemplazó por un indicador rectangular alineado con la forma original de los botones. Se conserva la animación **glide**: el fondo tenue, la sombra y la línea inferior amarilla se desplazan suavemente hasta la pestaña activa, manteniendo la lectura de la sección actual sin usar una forma tipo pill.
+
+### Orientación fija de las tortas presupuestales — 16 de diciembre de 2026
+
+La torta principal de presupuesto ahora se rota dinámicamente para que el centro de **Políticas Sociales** quede siempre a la derecha, equivalente a 180° en la convención visual solicitada. Las líneas de conexión dejaron de depender de los límites variables del segmento: la superior usa las anclas de 90° en ambas tortas y la inferior las anclas de 270° en ambas tortas. Así, la composición mantiene la misma orientación y lectura para todos los municipios y para presupuesto ejecutado y programado.
+
+### Corrección de unidades y anclaje exacto de conectores — 16 de diciembre de 2026
+
+Los totales de las gráficas presupuestales ahora se muestran en **millones de pesos colombianos**, con dos decimales y sin separador de miles para conservar el formato solicitado, por ejemplo: `419528,30`. La aclaración bajo la leyenda ahora dice: **Valores expresados en millones de pesos colombianos; acumulado de 2024 y 2025.**
+
+La causa de la desalineación de las líneas era que se calculaban con porcentajes aproximados del contenedor, aunque cada torta SVG podía tener dimensiones reales distintas. La implementación ahora mide las cajas reales de ambos SVG mediante `getBoundingClientRect` y `ResizeObserver`, calcula los puntos de circunferencia de 90° y 270° y convierte esas coordenadas al overlay. Así las líneas parten y terminan exactamente en las tortas después de cualquier cambio de tamaño, mientras la torta principal conserva Políticas Sociales orientada a la derecha.
+
+La presentación de millones usa truncamiento a dos decimales —no redondeo— para evitar que Cajicá aparezca como `419528,31`; el total visible queda como `419528,30 mill.` según el formato solicitado.
+
+### Rediseño de gráficos presupuestales por año — 16 de diciembre de 2026
+
+La sección presupuestal ahora presenta únicamente dos tortas de **Presupuesto ejecutado por frente temático**, una para 2024 y otra para 2025, cada una con su desglose conectado de Políticas Sociales. Se eliminó la torta de presupuesto programado acumulado. Los valores de las tortas y sus tooltips se muestran en millones de pesos colombianos con separador de miles mediante punto y decimales mediante coma; se eliminó el texto `mill.` junto a cada dato y la unidad queda indicada en la aclaración inferior.
+
+Debajo de las tortas se muestran dos gráficos de barras agrupadas, uno por año, que comparan **Programado** y **Ejecutado** para Seguridad, Políticas Sociales y Desarrollo económico. El eje vertical expresa millones de pesos colombianos, el eje horizontal identifica los frentes y cada barra tiene tooltip accesible con su valor exacto.
+
+La validación posterior pasó con 20 pruebas, ESLint, Prettier, TypeScript, build de Vite y `git diff --check`. No se realizó commit ni push.
+
+### Corrección de barras comparativas — 16 de diciembre de 2026
+
+Las gráficas anuales ahora se titulan **Programado vs ejecutado · 2024** y **Programado vs ejecutado · 2025**. Las barras no eran visibles porque la animación vertical intentaba sobrescribir la altura de los rectángulos SVG con una variable CSS inexistente; se retiró esa animación incompatible y se conservaron las alturas calculadas directamente por los datos del SVG.
+
+Se repitieron las pruebas, lint, formato, TypeScript, build y `git diff --check`; todo pasó correctamente. No se realizó commit ni push.
+
+### Tooltips y barras redondeadas — 16 de diciembre de 2026
+
+Los cuatro gráficos presupuestales —ejecutado 2024, ejecutado 2025, programado vs ejecutado 2024 y programado vs ejecutado 2025— ahora muestran un tooltip visible al pasar el cursor sobre cada porción o barra. El tooltip indica el frente, la serie y el valor en millones de pesos; también aparece al navegar por teclado mediante foco. Las barras comparativas tienen esquinas superiores redondeadas mediante atributos SVG `rx` y `ry`.
+
+### Tooltip ubicado en el desglose — 16 de diciembre de 2026
+
+El tooltip de los segmentos de la torta secundaria ahora se posiciona dentro del contenedor del propio gráfico de **Desglose**, en lugar de aparecer sobre la torta principal. El encabezado visible se simplificó de **Desglose conectado** a **Desglose**. Se conserva el tooltip separado de la torta principal y la navegación por teclado.

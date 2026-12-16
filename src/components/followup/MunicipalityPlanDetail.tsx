@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import {
   calculateBudgetMetaPercent,
@@ -30,6 +30,8 @@ type Props = {
   allFrontCounts: Record<string, number>
   cutoffDate: string | null
   onBack: () => void
+  showDashboard?: boolean
+  onExplore?: () => void
 }
 
 function valueLabel(cell: DataCell, formatter: (value: number) => string): string {
@@ -444,54 +446,113 @@ function socialSubclassificationLabel(value: string | null | undefined): string 
   return 'Otros'
 }
 
-function BudgetExecutedPieChart({ records, unavailable }: { records: FollowupRecord[]; unavailable: boolean }) {
+const budgetMillionsFormat = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+function budgetMillionsLabel(value: number): string {
+  return budgetMillionsFormat.format(value / 1_000_000)
+}
+
+function BudgetFrontPieChart({ records, unavailable, year }: { records: FollowupRecord[]; unavailable: boolean; year: FollowupYear }) {
   const reveal = useScrollReveal<HTMLElement>()
+  const layoutRef = useRef<HTMLDivElement>(null)
+  const chartSvgRef = useRef<SVGSVGElement>(null)
+  const detailSvgRef = useRef<SVGSVGElement>(null)
+  const [connectorPoints, setConnectorPoints] = useState<Array<{
+    source: { x: number; y: number }
+    target: { x: number; y: number }
+  }> | null>(null)
+  const [hoveredSlice, setHoveredSlice] = useState<{ label: string; value: number; chart: 'main' | 'detail' } | null>(null)
+  const kind = 'executed'
+  const title = `Presupuesto ejecutado por frente temático · ${year}`
+  const verb = 'ejecutado'
+  const field = 'budgetExecuted'
+
+  useLayoutEffect(() => {
+    const updateConnectors = () => {
+      const layout = layoutRef.current?.getBoundingClientRect()
+      const chart = chartSvgRef.current?.getBoundingClientRect()
+      const detail = detailSvgRef.current?.getBoundingClientRect()
+      if (!layout || !chart || !detail || !layout.width || !layout.height) {
+        setConnectorPoints(null)
+        return
+      }
+      const circlePoint = (box: DOMRect, radiusRatio: number, degree: number) => {
+        const radians = ((degree - 180) * Math.PI) / 180
+        const radius = Math.min(box.width, box.height) * radiusRatio
+        return {
+          x: box.left + box.width / 2 + Math.cos(radians) * radius,
+          y: box.top + box.height / 2 + Math.sin(radians) * radius,
+        }
+      }
+      const toLocal = (point: { x: number; y: number }) => ({
+        x: ((point.x - layout.left) / layout.width) * 100,
+        y: ((point.y - layout.top) / layout.height) * 100,
+      })
+      setConnectorPoints(
+        [90, 270].map((degree) => ({
+          source: toLocal(circlePoint(chart, 88 / 220, degree)),
+          target: toLocal(circlePoint(detail, 58 / 150, degree)),
+        })),
+      )
+    }
+    updateConnectors()
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateConnectors) : null
+    if (observer) {
+      if (layoutRef.current) observer.observe(layoutRef.current)
+      if (chartSvgRef.current) observer.observe(chartSvgRef.current)
+      if (detailSvgRef.current) observer.observe(detailSvgRef.current)
+    }
+    window.addEventListener('resize', updateConnectors)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', updateConnectors)
+    }
+  }, [kind, unavailable])
+
   if (unavailable) {
     return (
-      <section className="followup-budget-chart followup-budget-chart--executed followup-budget-chart--unavailable" aria-live="polite">
+      <section className={`followup-budget-chart followup-budget-chart--${kind}`} aria-live="polite">
         <div className="followup-dashboard-heading">
           <span className="followup-eyebrow">Presupuesto por frente</span>
-          <h4>Presupuesto ejecutado por frente temático</h4>
+          <h4>{title}</h4>
         </div>
         <p className="followup-budget-chart__unavailable-message">{budgetUnavailableChartMessage}</p>
       </section>
     )
   }
+
+  const budgetValue = (record: FollowupRecord, year: FollowupYear): number => {
+    const cell = record.years[year][field]
+    return hasNumber(cell) ? cell.value : 0
+  }
+  const totalForRecords = (frontRecords: FollowupRecord[]): number =>
+    frontRecords.reduce((sum, record) => sum + budgetValue(record, year), 0)
   const rows = STUDY_FRONTS.map((front) => ({
     front,
-    total: (['2024', '2025'] as FollowupYear[]).reduce(
-      (sum, year) =>
-        sum +
-        records
-          .filter((record) => record.front === front)
-          .map((record) => record.years[year].budgetExecuted)
-          .filter(hasNumber)
-          .reduce((yearSum, cell) => yearSum + cell.value, 0),
-      0,
-    ),
+    total: totalForRecords(records.filter((record) => record.front === front)),
   }))
   const total = rows.reduce((sum, row) => sum + row.total, 0)
   let angle = 0
-  const slices = rows.map((row, index) => {
+  const rawSlices = rows.map((row, index) => {
     const sweep = total > 0 ? (row.total / total) * 360 : 0
     const slice = { ...row, startAngle: angle, endAngle: angle + sweep, color: executedFrontColors[index] }
     angle += sweep
     return slice
   })
+  const rawPolicySlice = rawSlices.find((slice) => slice.front === 'Políticas Sociales')
+  const policyRotation = rawPolicySlice ? 90 - (rawPolicySlice.startAngle + rawPolicySlice.endAngle) / 2 : 0
+  const slices = rawSlices.map((slice) => ({
+    ...slice,
+    startAngle: slice.startAngle + policyRotation,
+    endAngle: slice.endAngle + policyRotation,
+  }))
   const policySlice = slices.find((slice) => slice.front === 'Políticas Sociales')
   const socialRows = ['Salud', 'Medio ambiente', 'Cultura', 'Otros'].map((label) => ({
     label,
-    total: (['2024', '2025'] as FollowupYear[]).reduce(
-      (sum, year) =>
-        sum +
-        records
-          .filter(
-            (record) => record.front === 'Políticas Sociales' && socialSubclassificationLabel(record.socialSubclassification) === label,
-          )
-          .map((record) => record.years[year].budgetExecuted)
-          .filter(hasNumber)
-          .reduce((yearSum, cell) => yearSum + cell.value, 0),
-      0,
+    total: totalForRecords(
+      records.filter(
+        (record) => record.front === 'Políticas Sociales' && socialSubclassificationLabel(record.socialSubclassification) === label,
+      ),
     ),
   }))
   const socialTotal = socialRows.reduce((sum, row) => sum + row.total, 0)
@@ -502,52 +563,72 @@ function BudgetExecutedPieChart({ records, unavailable }: { records: FollowupRec
     socialAngle += sweep
     return slice
   })
+  const policyMidpoint = policySlice ? ((policySlice.startAngle + policySlice.endAngle) / 2 - 90) * (Math.PI / 180) : 0
+  const policyOffset = policySlice ? { x: Math.cos(policyMidpoint) * 7, y: Math.sin(policyMidpoint) * 7 } : { x: 0, y: 0 }
   return (
     <section
-      className={`followup-budget-chart followup-budget-chart--executed followup-budget-pie${reveal.isVisible ? ' is-visible' : ''}`}
+      className={`followup-budget-chart followup-budget-chart--${kind} followup-budget-chart--${year} followup-budget-pie${reveal.isVisible ? ' is-visible' : ''}`}
       ref={reveal.ref}
-      aria-labelledby="followup-budget-chart-executed-title"
+      aria-labelledby={`followup-budget-chart-${year}-title`}
     >
       <div className="followup-dashboard-heading">
         <span className="followup-eyebrow">Presupuesto por frente</span>
-        <h4 id="followup-budget-chart-executed-title">Presupuesto ejecutado por frente temático</h4>
+        <h4 id={`followup-budget-chart-${year}-title`}>{title}</h4>
       </div>
-      <div className="followup-budget-pie__layout">
+      <div className="followup-budget-pie__layout" ref={layoutRef}>
         <div className="followup-budget-pie__chart">
-          <svg viewBox="0 0 220 220" role="img" aria-label="Distribución del presupuesto ejecutado por frente temático en 2024 y 2025">
-            <title>Distribución del presupuesto ejecutado por frente temático en 2024 y 2025</title>
+          <svg
+            ref={chartSvgRef}
+            viewBox="0 0 220 220"
+            role="img"
+            aria-label={`Distribución del presupuesto ${verb} por frente temático en ${year}`}
+          >
+            <title>{`Distribución del presupuesto ${verb} por frente temático en ${year}`}</title>
             {slices.map((slice) => (
               <path
                 key={slice.front}
-                className="followup-budget-pie__slice"
+                className={`followup-budget-pie__slice${slice.front === 'Políticas Sociales' ? ' followup-budget-pie__slice--policy' : ''}`}
                 d={pieSlicePath(110, 110, 88, slice.startAngle, slice.endAngle)}
                 fill={slice.color}
+                transform={slice.front === 'Políticas Sociales' ? `translate(${policyOffset.x} ${policyOffset.y})` : undefined}
                 tabIndex={0}
                 role="img"
-                aria-label={`${slice.front}: ${currencyFormat.format(slice.total)}`}
+                aria-label={`${slice.front}: ${budgetMillionsLabel(slice.total)}`}
+                onMouseEnter={() => setHoveredSlice({ label: slice.front, value: slice.total, chart: 'main' })}
+                onMouseLeave={() => setHoveredSlice(null)}
+                onFocus={() => setHoveredSlice({ label: slice.front, value: slice.total, chart: 'main' })}
+                onBlur={() => setHoveredSlice(null)}
               >
-                <title>{`${slice.front}: ${currencyFormat.format(slice.total)}`}</title>
+                <title>{`${slice.front}: ${budgetMillionsLabel(slice.total)}`}</title>
               </path>
             ))}
-            <circle cx="110" cy="110" r="42" fill="#fbfcfa" />
-            <text x="110" y="106" textAnchor="middle" className="followup-budget-pie__total-label">
-              Total ejecutado
-            </text>
-            <text x="110" y="123" textAnchor="middle" className="followup-budget-pie__total-value">
-              {currencyFormat.format(total)}
-            </text>
           </svg>
-          <p className="followup-dashboard-caption">Acumulado de presupuesto ejecutado en 2024 y 2025.</p>
+          <div className="followup-budget-pie__total">
+            <span>Total {verb}</span>
+            <strong>{budgetMillionsLabel(total)}</strong>
+          </div>
+          {hoveredSlice?.chart === 'main' ? (
+            <div className="followup-budget-pie__tooltip" role="status">
+              <strong>{hoveredSlice.label}</strong>
+              <span>{budgetMillionsLabel(hoveredSlice.value)} millones de pesos</span>
+            </div>
+          ) : null}
         </div>
+        {connectorPoints?.length === 2 ? (
+          <svg className="followup-budget-pie__connectors" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {connectorPoints.map(({ source, target }, index) => (
+              <line className="followup-budget-pie__connector" key={index} x1={source.x} y1={source.y} x2={target.x} y2={target.y} />
+            ))}
+          </svg>
+        ) : null}
         <div className="followup-budget-pie__detail" aria-live="polite">
           <div className="followup-dashboard-heading">
-            <span className="followup-eyebrow">Desglose conectado</span>
+            <span className="followup-eyebrow">Desglose</span>
             <h5>Políticas Sociales</h5>
           </div>
           <div className="followup-budget-pie__placeholder">
-            <span className="followup-budget-pie__connector" aria-hidden="true" />
-            <svg viewBox="0 0 150 150" role="img" aria-label="Desglose del presupuesto ejecutado de Políticas Sociales">
-              <title>Desglose del presupuesto ejecutado de Políticas Sociales</title>
+            <svg ref={detailSvgRef} viewBox="0 0 150 150" role="img" aria-label={`Desglose del presupuesto ${verb} de Políticas Sociales`}>
+              <title>{`Desglose del presupuesto ${verb} de Políticas Sociales`}</title>
               {socialSlices.map((slice) => (
                 <path
                   key={slice.label}
@@ -556,26 +637,36 @@ function BudgetExecutedPieChart({ records, unavailable }: { records: FollowupRec
                   fill={slice.color}
                   tabIndex={0}
                   role="img"
-                  aria-label={`${slice.label}: ${currencyFormat.format(slice.total)}`}
+                  aria-label={`${slice.label}: ${budgetMillionsLabel(slice.total)}`}
+                  onMouseEnter={() => setHoveredSlice({ label: slice.label, value: slice.total, chart: 'detail' })}
+                  onMouseLeave={() => setHoveredSlice(null)}
+                  onFocus={() => setHoveredSlice({ label: slice.label, value: slice.total, chart: 'detail' })}
+                  onBlur={() => setHoveredSlice(null)}
                 >
-                  <title>{`${slice.label}: ${currencyFormat.format(slice.total)}`}</title>
+                  <title>{`${slice.label}: ${budgetMillionsLabel(slice.total)}`}</title>
                 </path>
               ))}
               <circle cx="75" cy="75" r="25" fill="#fffefa" />
             </svg>
+            {hoveredSlice?.chart === 'detail' ? (
+              <div className="followup-budget-pie__tooltip followup-budget-pie__tooltip--detail" role="status">
+                <strong>{hoveredSlice.label}</strong>
+                <span>{budgetMillionsLabel(hoveredSlice.value)} millones de pesos</span>
+              </div>
+            ) : null}
           </div>
-          <div className="followup-budget-pie__sublegend" aria-label="Desglose de Políticas Sociales">
+          <div className="followup-budget-pie__sublegend" aria-label={`Desglose de Políticas Sociales del presupuesto ${verb}`}>
             {socialSlices.map((slice) => (
               <span key={slice.label}>
                 <i style={{ background: slice.color }} aria-hidden="true" />
-                {slice.label}: {currencyFormat.format(slice.total)}
+                {slice.label}: {budgetMillionsLabel(slice.total)}
               </span>
             ))}
           </div>
-          {policySlice ? <strong>{currencyFormat.format(policySlice.total)} ejecutado</strong> : null}
+          <p className="followup-budget-pie__detail-total">Total Políticas Sociales: {budgetMillionsLabel(policySlice?.total ?? 0)}</p>
         </div>
       </div>
-      <div className="followup-budget-chart__legend" aria-label="Categorías del presupuesto ejecutado">
+      <div className="followup-budget-chart__legend" aria-label={`Leyenda del presupuesto ${verb}`}>
         {slices.map((slice) => (
           <span key={slice.front}>
             <i
@@ -587,126 +678,130 @@ function BudgetExecutedPieChart({ records, unavailable }: { records: FollowupRec
           </span>
         ))}
       </div>
+      <p className="followup-budget-chart__unit-note">Valores expresados en millones de pesos colombianos.</p>
     </section>
   )
 }
 
-function BudgetByFrontChart({ records, unavailable }: { records: FollowupRecord[]; unavailable: boolean }) {
+function shortFrontLabel(front: StudyFront): string {
+  if (front === 'Seguridad y Convivencia Ciudadana') return 'Seguridad'
+  if (front === 'Desarrollo Económico y Empleo') return 'Desarrollo económico'
+  return front
+}
+
+function BudgetYearComparisonChart({ records, year }: { records: FollowupRecord[]; year: FollowupYear }) {
   const reveal = useScrollReveal<HTMLElement>()
-  if (unavailable) {
-    return (
-      <section className="followup-budget-chart followup-budget-chart--programmed followup-budget-chart--unavailable" aria-live="polite">
-        <div className="followup-dashboard-heading">
-          <span className="followup-eyebrow">Presupuesto por frente</span>
-          <h4>Presupuesto programado por frente temático</h4>
-        </div>
-        <p className="followup-budget-chart__unavailable-message">{budgetUnavailableChartMessage}</p>
-      </section>
-    )
-  }
-  const values = (['2024', '2025'] as FollowupYear[]).map((year) => {
-    const rows = STUDY_FRONTS.map((front) => {
-      const frontRecords = records.filter((record) => record.front === front)
-      const cells = frontRecords.map((record) => record.years[year].budgetProgrammed).filter(hasNumber)
-      const total = cells.reduce((sum, cell) => sum + cell.value, 0)
-      return { front, total, count: frontRecords.length, average: frontRecords.length ? total / frontRecords.length : null }
-    })
-    const maximum = Math.max(...rows.map((row) => row.total), 1)
-    return { year, rows, maximum }
+  const [hoveredBar, setHoveredBar] = useState<{ front: StudyFront; label: string; value: number } | null>(null)
+  const rows = STUDY_FRONTS.map((front) => {
+    const total = (field: 'budgetProgrammed' | 'budgetExecuted') =>
+      records.reduce((sum, record) => {
+        const cell = record.years[year][field]
+        return sum + (hasNumber(cell) ? cell.value : 0)
+      }, 0)
+    return { front, programmed: total('budgetProgrammed'), executed: total('budgetExecuted') }
   })
-  const averageMaximum = Math.max(...values.flatMap((year) => year.rows.map((row) => row.average ?? 0)), 1)
+  const maximum = Math.max(...rows.flatMap((row) => [row.programmed, row.executed]), 1)
+  const chart = { left: 58, top: 18, width: 460, height: 202 }
+  const ticks = [0, 0.25, 0.5, 0.75, 1]
+  const barWidth = 24
+  const groupWidth = chart.width / rows.length
+  const valueY = (value: number) => chart.top + chart.height - (value / maximum) * chart.height
+  const valueHeight = (value: number) => (value / maximum) * chart.height
+
   return (
     <section
-      className={`followup-budget-chart followup-budget-chart--programmed${reveal.isVisible ? ' is-visible' : ''}`}
+      className={`followup-budget-bars followup-budget-bars--${year}${reveal.isVisible ? ' is-visible' : ''}`}
       ref={reveal.ref}
-      aria-labelledby="followup-budget-chart-programmed-title"
+      aria-labelledby={`followup-budget-bars-${year}-title`}
     >
       <div className="followup-dashboard-heading">
-        <span className="followup-eyebrow">Presupuesto por frente</span>
-        <h4 id="followup-budget-chart-programmed-title">Presupuesto programado por frente temático</h4>
+        <span className="followup-eyebrow">Comparación presupuestal</span>
+        <h4 id={`followup-budget-bars-${year}-title`}>Programado vs ejecutado · {year}</h4>
       </div>
-      <div className="followup-budget-chart__years">
-        {values.map(({ year, rows, maximum }) => (
-          <div className="followup-budget-chart__year" key={year}>
-            <strong>{year}</strong>
-            <div className="followup-budget-chart__plot">
-              {rows.map((row, index) => (
-                <div className="followup-budget-chart__bar-column" key={row.front}>
-                  <div className="followup-budget-chart__bar-track" title={`${row.front}: ${currencyFormat.format(row.total)}`}>
-                    <span
-                      className="followup-budget-chart__bar"
-                      style={{ '--chart-size': `${(row.total / maximum) * 100}%`, '--bar-delay': `${index * 90}ms` } as ChartStyle}
-                    />
-                  </div>
-                  <span className="followup-budget-chart__bar-value">{currencyFormat.format(row.total)}</span>
-                  <span className="followup-budget-chart__bar-label">{row.front}</span>
-                </div>
+      <div className="followup-budget-bars__legend" aria-label={`Leyenda presupuestal ${year}`}>
+        <span>
+          <i className="followup-budget-bars__swatch followup-budget-bars__swatch--programmed" />
+          Programado
+        </span>
+        <span>
+          <i className="followup-budget-bars__swatch followup-budget-bars__swatch--executed" />
+          Ejecutado
+        </span>
+      </div>
+      {hoveredBar ? (
+        <div className="followup-budget-bars__tooltip" role="status">
+          <strong>{shortFrontLabel(hoveredBar.front)}</strong>
+          <span>
+            {hoveredBar.label}: {budgetMillionsLabel(hoveredBar.value)} millones de pesos
+          </span>
+        </div>
+      ) : null}
+      <svg
+        className="followup-budget-bars__svg"
+        viewBox="0 0 560 270"
+        role="img"
+        aria-label={`Presupuesto programado y ejecutado por frente temático en ${year}`}
+      >
+        <title>{`Presupuesto programado y ejecutado por frente temático en ${year}`}</title>
+        {ticks.map((tick) => {
+          const y = chart.top + chart.height - tick * chart.height
+          return (
+            <g key={tick} className="followup-budget-bars__gridline">
+              <line x1={chart.left} x2={chart.left + chart.width} y1={y} y2={y} />
+              <text x={chart.left - 7} y={y + 3} textAnchor="end">
+                {budgetMillionsLabel(maximum * tick)}
+              </text>
+            </g>
+          )
+        })}
+        <line className="followup-budget-bars__axis" x1={chart.left} x2={chart.left} y1={chart.top} y2={chart.top + chart.height} />
+        <line
+          className="followup-budget-bars__axis"
+          x1={chart.left}
+          x2={chart.left + chart.width}
+          y1={chart.top + chart.height}
+          y2={chart.top + chart.height}
+        />
+        {rows.map((row, index) => {
+          const center = chart.left + groupWidth * (index + 0.5)
+          const values = [
+            { label: 'Programado', value: row.programmed, x: center - barWidth - 3, className: 'programmed' },
+            { label: 'Ejecutado', value: row.executed, x: center + 3, className: 'executed' },
+          ]
+          return (
+            <g key={row.front} className="followup-budget-bars__group">
+              {values.map((item) => (
+                <rect
+                  className={`followup-budget-bars__bar followup-budget-bars__bar--${item.className}`}
+                  key={item.label}
+                  x={item.x}
+                  y={valueY(item.value)}
+                  width={barWidth}
+                  height={valueHeight(item.value)}
+                  rx={4}
+                  ry={4}
+                  tabIndex={0}
+                  role="img"
+                  onMouseEnter={() => setHoveredBar({ front: row.front, label: item.label, value: item.value })}
+                  onMouseLeave={() => setHoveredBar(null)}
+                  onFocus={() => setHoveredBar({ front: row.front, label: item.label, value: item.value })}
+                  onBlur={() => setHoveredBar(null)}
+                >
+                  <title>{`${shortFrontLabel(row.front)} · ${item.label}: ${budgetMillionsLabel(item.value)} millones de pesos`}</title>
+                </rect>
               ))}
-              <svg className="followup-budget-chart__average-line" viewBox="0 0 300 140" preserveAspectRatio="none" role="img">
-                <title>{`Promedio de presupuesto programado por meta en ${year}`}</title>
-                <polyline
-                  points={rows.map((row, index) => `${50 + index * 100},${135 - ((row.average ?? 0) / averageMaximum) * 120}`).join(' ')}
-                />
-                {rows.map((row, index) => {
-                  const x = 50 + index * 100
-                  const y = 135 - ((row.average ?? 0) / averageMaximum) * 120
-                  const tooltipX = Math.min(Math.max(x, 72), 228)
-                  return (
-                    <g className="followup-budget-chart__average-point-group" key={row.front}>
-                      <circle
-                        className="followup-budget-chart__average-point"
-                        cx={x}
-                        cy={y}
-                        r="4"
-                        tabIndex={0}
-                        role="img"
-                        aria-label={`${row.front}: promedio ${currencyFormat.format(row.average ?? 0)} por meta`}
-                      >
-                        <title>{`${row.front}: promedio ${currencyFormat.format(row.average ?? 0)} por meta`}</title>
-                      </circle>
-                      <g className="followup-budget-chart__average-tooltip" aria-hidden="true">
-                        <rect x={tooltipX - 70} y={Math.max(3, y - 44)} width="140" height="36" rx="7" />
-                        <text x={tooltipX} y={Math.max(17, y - 26)} textAnchor="middle">
-                          Promedio por meta
-                        </text>
-                        <text
-                          className="followup-budget-chart__average-tooltip-value"
-                          x={tooltipX}
-                          y={Math.max(31, y - 10)}
-                          textAnchor="middle"
-                        >
-                          {currencyFormat.format(row.average ?? 0)}
-                        </text>
-                      </g>
-                    </g>
-                  )
-                })}
-              </svg>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="followup-budget-chart__legend" aria-label="Leyenda de las gráficas de presupuesto">
-        <span>
-          <i className="followup-budget-chart__legend-swatch followup-budget-chart__legend-swatch--average" aria-hidden="true" />
-          Promedio de inversión por meta
-        </span>
-        <span>
-          <i className="followup-budget-chart__legend-swatch followup-budget-chart__legend-swatch--total" aria-hidden="true" />
-          Inversión total por frente
-        </span>
-      </div>
-      <div className="followup-budget-chart__axis-labels" aria-label="Escalas de la gráfica">
-        <span>Eje de barras: total de inversión por frente</span>
-        <span>Eje de línea: promedio de inversión por meta</span>
-      </div>
-      <p className="followup-dashboard-caption">
-        La línea amarilla muestra el promedio de presupuesto programado por meta en cada frente; sus puntos permiten comparar dónde se
-        programa más y menos en promedio.
-      </p>
+              <text className="followup-budget-bars__label" x={center} y={chart.top + chart.height + 20} textAnchor="middle">
+                {shortFrontLabel(row.front)}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+      <p className="followup-budget-chart__unit-note">Eje vertical en millones de pesos colombianos.</p>
     </section>
   )
 }
+
 function GeneralData({ records, allFrontCounts }: { records: FollowupRecord[]; allFrontCounts: Record<string, number> }) {
   return (
     <section className="followup-meta-chart followup-general-data" aria-labelledby="followup-general-data-title">
@@ -759,8 +854,10 @@ function ProgressData({ records, allFrontCounts }: { records: FollowupRecord[]; 
         <NotProgrammedBars total={threeFrontTotal} counts={summary.notProgrammed} />
         <MissingOutcomeBars total={threeFrontTotal} summary={summary} budgetUnavailable={budgetUnavailable} />
         <GoalGauge total={total} threeFrontTotal={threeFrontTotal} />
-        <BudgetExecutedPieChart records={records} unavailable={budgetUnavailable} />
-        <BudgetByFrontChart records={records} unavailable={budgetUnavailable} />
+        <BudgetFrontPieChart records={records} unavailable={budgetUnavailable} year="2024" />
+        <BudgetFrontPieChart records={records} unavailable={budgetUnavailable} year="2025" />
+        <BudgetYearComparisonChart records={records} year="2024" />
+        <BudgetYearComparisonChart records={records} year="2025" />
       </div>
       <div className="followup-general-data__supporting-metrics">
         <div className="followup-general-data__average">
@@ -846,7 +943,15 @@ function CumulativeCell({ record }: { record: FollowupRecord }) {
   )
 }
 
-export function MunicipalityPlanDetail({ municipality, records, allFrontCounts, cutoffDate, onBack }: Props) {
+export function MunicipalityPlanDetail({
+  municipality,
+  records,
+  allFrontCounts,
+  cutoffDate,
+  onBack,
+  showDashboard = true,
+  onExplore,
+}: Props) {
   const [front, setFront] = useState<StudyFront | 'all'>('all')
   const [query, setQuery] = useState('')
   const [visibleCount, setVisibleCount] = useState(40)
@@ -876,141 +981,154 @@ export function MunicipalityPlanDetail({ municipality, records, allFrontCounts, 
 
   return (
     <section id="followup-detail" className="followup-detail" aria-labelledby="followup-detail-title">
-      <button type="button" className="followup-back-button" onClick={onBack}>
-        <span aria-hidden="true">←</span> Volver al mapa
-      </button>
-      <header className="followup-detail__header">
-        <div>
-          <span className="followup-eyebrow">Detalle municipal · Plan 2024–2027</span>
-          <h2 id="followup-detail-title">{municipality.nombre}</h2>
-          <p>
-            Categoría {municipality.categoria} · Grupo {municipality.grupo} · {records.length.toLocaleString('es-CO')} metas en los tres
-            frentes priorizados
-          </p>
-          <p className="followup-detail__fronts-note">
-            Las metas se clasificaron en cinco frentes temáticos: Seguridad y Convivencia Ciudadana, Políticas Sociales, Desarrollo
-            Económico y Empleo, Movilidad y Seguridad Vial, y Servicios Públicos y Vivienda. Esta revisión presenta únicamente los tres
-            primeros, priorizados por la ciudadanía según la Encuesta de Percepción Ciudadana de Sabana Centro Cómo Vamos.
-          </p>
-        </div>
-        <div className="followup-detail__header-side">
-          <div className="followup-detail__cutoff">
-            <span>Fecha de corte de la fuente</span>
-            <strong>{cutoffDate ?? 'Sin dato'}</strong>
-          </div>
-          <div className="followup-detail__budget-headline" aria-label="Ejecución presupuestal municipal agregada de 2024 y 2025">
-            <span className="followup-eyebrow">Ejecución presupuestal · 2024–2025</span>
-            <p>Por cada 100 pesos programados, mi alcalde invirtió:</p>
-            <strong className="followup-detail__budget-headline-value">
-              {budgetExecution === null ? 'No disponible' : `$${budgetPerHundredFormat.format(budgetExecution)}`}
-            </strong>
-            <small>Ejecutado total ÷ programado total × 100</small>
-          </div>
-        </div>
-      </header>
-
-      <GeneralData records={records} allFrontCounts={allFrontCounts} />
-      {records.length ? (
-        <ProgressData records={records} allFrontCounts={allFrontCounts} />
-      ) : (
-        <div className="followup-empty">Este municipio no tiene metas disponibles en la fuente seleccionada.</div>
-      )}
-
-      <section className="followup-meta-table" aria-labelledby="followup-meta-table-title">
-        <div className="followup-meta-table__heading">
-          <div>
-            <span className="followup-eyebrow">Exploración detallada</span>
-            <h3 id="followup-meta-table-title">Metas por frente temático</h3>
-          </div>
-          <p>
-            Una ejecución sin reporte se muestra como 0. Cuando no existe información presupuestal, se muestra el aviso correspondiente.
-          </p>
-        </div>
-        <div className="followup-detail-filters">
-          <label>
-            Frente temático
-            <select value={front} onChange={(event) => setFront(event.target.value as StudyFront | 'all')}>
-              <option value="all">Los tres frentes priorizados</option>
-              {STUDY_FRONTS.map((studyFront) => (
-                <option value={studyFront} key={studyFront}>
-                  {studyFront}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Buscar meta o indicador
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Escribe una palabra o número"
-            />
-          </label>
-          <span aria-live="polite">{visibleRecords.length.toLocaleString('es-CO')} metas encontradas</span>
-        </div>
-        {visibleRecords.length ? (
-          <div className="followup-table-scroll" role="region" aria-label="Tabla desplazable de metas municipales" tabIndex={0}>
-            <table className="followup-data-table">
-              <caption>Metas de {municipality.nombre} — valores originales por meta</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Meta e indicador</th>
-                  <th scope="col">Frente temático</th>
-                  <th scope="col">Avance total y porcentaje</th>
-                  <th scope="col">Avance material 2024</th>
-                  <th scope="col">Avance material 2025</th>
-                  <th scope="col">Presupuesto 2024</th>
-                  <th scope="col">Presupuesto 2025</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleRecords.slice(0, visibleCount).map((record) => (
-                  <tr key={record.id}>
-                    <th scope="row">
-                      <strong>Meta {record.metaNumber ?? `fila ${record.excelRow}`}</strong>
-                      <span>{record.product || 'Meta de producto sin descripción'}</span>
-                      {record.indicator && <small>Indicador: {record.indicator}</small>}
-                    </th>
-                    <td>{record.front}</td>
-                    <td>
-                      <CumulativeCell record={record} />
-                    </td>
-                    <td>
-                      <AnnualMaterialCell record={record} year="2024" />
-                    </td>
-                    <td>
-                      <AnnualMaterialCell record={record} year="2025" />
-                    </td>
-                    <td>
-                      <AnnualBudgetCell record={record} year="2024" municipalityBudgetUnavailable={municipalityBudgetUnavailable} />
-                    </td>
-                    <td>
-                      <AnnualBudgetCell record={record} year="2025" municipalityBudgetUnavailable={municipalityBudgetUnavailable} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="followup-empty">No hay metas que coincidan con estos filtros.</p>
-        )}
-        {visibleRecords.length > visibleCount && (
-          <button
-            type="button"
-            className="followup-secondary-button followup-load-more"
-            onClick={() => setVisibleCount((count) => count + 40)}
-          >
-            Cargar las siguientes {Math.min(40, visibleRecords.length - visibleCount)} metas
+      {showDashboard ? (
+        <>
+          <button type="button" className="followup-back-button" onClick={onBack}>
+            <span aria-hidden="true">←</span> Volver al mapa
           </button>
-        )}
-      </section>
-      <p className="followup-detail__method">
-        Los porcentajes de metas programadas y con avance se calculan por año sobre el total municipal. El porcentaje de avance promedio usa
-        la columna correspondiente del Excel. El avance acumulado usa exclusivamente “Avance de la meta a la fecha” y la ejecución
-        presupuestal individual se calcula con los montos disponibles.
-      </p>
+          <header className="followup-detail__header">
+            <div>
+              <span className="followup-eyebrow">Detalle municipal · Plan 2024–2027</span>
+              <h2 id="followup-detail-title">{municipality.nombre}</h2>
+              <p>
+                Categoría {municipality.categoria} · Grupo {municipality.grupo} · {records.length.toLocaleString('es-CO')} metas en los tres
+                frentes priorizados
+              </p>
+              <p className="followup-detail__fronts-note">
+                Las metas se clasificaron en cinco frentes temáticos: Seguridad y Convivencia Ciudadana, Políticas Sociales, Desarrollo
+                Económico y Empleo, Movilidad y Seguridad Vial, y Servicios Públicos y Vivienda. Esta revisión presenta únicamente los tres
+                primeros, priorizados por la ciudadanía según la Encuesta de Percepción Ciudadana de Sabana Centro Cómo Vamos.
+              </p>
+            </div>
+            <div className="followup-detail__header-side">
+              <div className="followup-detail__cutoff">
+                <span>Fecha de corte de la fuente</span>
+                <strong>{cutoffDate ?? 'Sin dato'}</strong>
+              </div>
+              <div className="followup-detail__budget-headline" aria-label="Ejecución presupuestal municipal agregada de 2024 y 2025">
+                <span className="followup-eyebrow">Ejecución presupuestal · 2024–2025</span>
+                <p>Por cada 100 pesos programados, mi alcalde invirtió:</p>
+                <strong className="followup-detail__budget-headline-value">
+                  {budgetExecution === null ? 'No disponible' : `$${budgetPerHundredFormat.format(budgetExecution)}`}
+                </strong>
+                <small>Ejecutado total ÷ programado total × 100</small>
+              </div>
+            </div>
+          </header>
+
+          <GeneralData records={records} allFrontCounts={allFrontCounts} />
+          {records.length ? (
+            <ProgressData records={records} allFrontCounts={allFrontCounts} />
+          ) : (
+            <div className="followup-empty">Este municipio no tiene metas disponibles en la fuente seleccionada.</div>
+          )}
+          <div className="followup-detail__explore-action">
+            <button type="button" className="followup-primary-button" onClick={onExplore} disabled={!onExplore}>
+              Ir a exploración detallada
+            </button>
+          </div>
+        </>
+      ) : null}
+
+      {!showDashboard ? (
+        <section className="followup-meta-table" aria-labelledby="followup-meta-table-title">
+          <div className="followup-meta-table__heading">
+            <div>
+              <span className="followup-eyebrow">Exploración detallada</span>
+              <h3 id="followup-meta-table-title">Metas por frente temático</h3>
+            </div>
+            <p>
+              Una ejecución sin reporte se muestra como 0. Cuando no existe información presupuestal, se muestra el aviso correspondiente.
+            </p>
+          </div>
+          <div className="followup-detail-filters">
+            <label>
+              Frente temático
+              <select value={front} onChange={(event) => setFront(event.target.value as StudyFront | 'all')}>
+                <option value="all">Los tres frentes priorizados</option>
+                {STUDY_FRONTS.map((studyFront) => (
+                  <option value={studyFront} key={studyFront}>
+                    {studyFront}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Buscar meta o indicador
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Escribe una palabra o número"
+              />
+            </label>
+            <span aria-live="polite">{visibleRecords.length.toLocaleString('es-CO')} metas encontradas</span>
+          </div>
+          {visibleRecords.length ? (
+            <div className="followup-table-scroll" role="region" aria-label="Tabla desplazable de metas municipales" tabIndex={0}>
+              <table className="followup-data-table">
+                <caption>Metas de {municipality.nombre} — valores originales por meta</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Meta e indicador</th>
+                    <th scope="col">Frente temático</th>
+                    <th scope="col">Avance total y porcentaje</th>
+                    <th scope="col">Avance material 2024</th>
+                    <th scope="col">Avance material 2025</th>
+                    <th scope="col">Presupuesto 2024</th>
+                    <th scope="col">Presupuesto 2025</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleRecords.slice(0, visibleCount).map((record) => (
+                    <tr key={record.id}>
+                      <th scope="row">
+                        <strong>Meta {record.metaNumber ?? `fila ${record.excelRow}`}</strong>
+                        <span>{record.product || 'Meta de producto sin descripción'}</span>
+                        {record.indicator && <small>Indicador: {record.indicator}</small>}
+                      </th>
+                      <td>{record.front}</td>
+                      <td>
+                        <CumulativeCell record={record} />
+                      </td>
+                      <td>
+                        <AnnualMaterialCell record={record} year="2024" />
+                      </td>
+                      <td>
+                        <AnnualMaterialCell record={record} year="2025" />
+                      </td>
+                      <td>
+                        <AnnualBudgetCell record={record} year="2024" municipalityBudgetUnavailable={municipalityBudgetUnavailable} />
+                      </td>
+                      <td>
+                        <AnnualBudgetCell record={record} year="2025" municipalityBudgetUnavailable={municipalityBudgetUnavailable} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="followup-empty">No hay metas que coincidan con estos filtros.</p>
+          )}
+          {visibleRecords.length > visibleCount && (
+            <button
+              type="button"
+              className="followup-secondary-button followup-load-more"
+              onClick={() => setVisibleCount((count) => count + 40)}
+            >
+              Cargar las siguientes {Math.min(40, visibleRecords.length - visibleCount)} metas
+            </button>
+          )}
+        </section>
+      ) : null}
+      {!showDashboard ? (
+        <p className="followup-detail__method">
+          Los porcentajes de metas programadas y con avance se calculan por año sobre el total municipal. El porcentaje de avance promedio
+          usa la columna correspondiente del Excel. El avance acumulado usa exclusivamente “Avance de la meta a la fecha” y la ejecución
+          presupuestal individual se calcula con los montos disponibles.
+        </p>
+      ) : null}
     </section>
   )
 }
