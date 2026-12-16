@@ -79,7 +79,9 @@ export function FollowupLanding({ municipalities, onExplore }: { municipalities:
               role="img"
               aria-label="Silueta de los municipios de Sabana Centro"
             >
-              <path d={sabanaPath(sabanaGeometry) ?? ''} />
+              {sabanaGeometry.features.map((feature, index) => (
+                <path key={String(feature.properties?.codigo ?? index)} d={sabanaPath(feature) ?? ''} />
+              ))}
             </svg>
             <div className="followup-landing__hero-panel-bottom">
               <strong>11</strong>

@@ -988,7 +988,7 @@ export function MunicipalityPlanDetail({
       {showDashboard ? (
         <>
           <button type="button" className="followup-back-button" onClick={onBack}>
-            <span aria-hidden="true">←</span> Volver al mapa
+            <span aria-hidden="true">←</span> Volver a Municipios
           </button>
           <header className="followup-detail__header">
             <div>

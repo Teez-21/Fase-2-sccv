@@ -2518,8 +2518,6 @@
   align-content: center;
   justify-items: center;
   min-height: 270px;
-  border: 1px solid rgba(188, 222, 225, 0.34);
-  border-top: 4px solid var(--yellow);
   border-radius: 16px;
   padding: 28px;
   background: rgba(255, 253, 248, 0.08);
@@ -2541,7 +2539,7 @@
 .followup-landing__hero-panel-top strong {
   display: block;
   color: #fffefa;
-  font-size: 1.55rem;
+  font-size: 1.8rem;
   line-height: 1;
 }
 
@@ -2549,36 +2547,37 @@
   display: block;
   margin-top: 6px;
   color: rgba(255, 253, 248, 0.7);
-  font-size: 0.76rem;
+  font-size: 0.82rem;
   line-height: 1.4;
 }
 
 .followup-landing__hero-map {
   display: block;
-  width: min(100%, 220px);
+  width: min(100%, 250px);
   height: auto;
   align-self: center;
-  margin: 8px 0 4px;
-  color: var(--yellow);
+  margin: 10px 0 6px;
+  color: rgba(188, 222, 225, 0.82);
   filter: drop-shadow(0 7px 6px rgba(0, 47, 53, 0.18));
 }
 
 .followup-landing__hero-map path {
-  fill: currentColor;
+  fill: none;
   stroke: currentColor;
   stroke-linejoin: round;
-  stroke-width: 0.7;
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
 }
 
 .followup-landing__hero-panel-bottom strong {
   color: var(--yellow);
-  font-size: 2.25rem;
+  font-size: 3rem;
   line-height: 0.9;
 }
 
 .followup-landing__hero-panel-bottom span {
   color: rgba(255, 253, 248, 0.7);
-  font-size: 0.7rem;
+  font-size: 0.82rem;
 }
 
 .followup-landing__hero-stat strong {
