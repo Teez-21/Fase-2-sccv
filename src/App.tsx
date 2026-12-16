@@ -263,16 +263,15 @@ export function App() {
                 </div>
                 <div className="hero__meta page-width">
                   <span>
-                    <i className="status-dot status-dot--teal" />
+                    <i className="status-dot" />
                     11 municipios
                   </span>
                   <span className="hero__meta-long">
-                    <i className="status-dot status-dot--yellow" />8 Indicadores: Planes de Acción (2 programados y 2 ejecutados) +
-                    Documentos adicionales que permitan la contrastación de información (Informes de Ejecución presupuestal e Informes de
-                    Gestión o similares)
+                    <i className="status-dot" />8 Indicadores: Planes de Acción (2 programados y 2 ejecutados) + Documentos adicionales que
+                    permitan la contrastación de información (Informes de Ejecución presupuestal e Informes de Gestión o similares)
                   </span>
                   <span>
-                    <i className="status-dot status-dot--red" />
+                    <i className="status-dot" />
                     Fecha de corte: 21 de octubre de 2026
                   </span>
                 </div>

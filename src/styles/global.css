@@ -343,18 +343,11 @@ h2 {
   display: inline-block;
   width: 9px;
   height: 9px;
+  border: 1px solid currentColor;
   border-radius: 50%;
   margin-right: 6px;
   vertical-align: 1px;
-}
-.status-dot--teal {
-  background: var(--teal);
-}
-.status-dot--yellow {
-  background: var(--yellow);
-}
-.status-dot--red {
-  background: var(--red);
+  background: transparent;
 }
 .hero__stat {
   padding: 24px;

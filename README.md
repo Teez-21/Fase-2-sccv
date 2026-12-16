@@ -68,9 +68,23 @@ La sección de aprobación del PDM y la cadena pedagógica de cinco pasos usan u
 
 Los bloques de la línea de tiempo mantienen una proporción cuadrada acorde con el tamaño ampliado de los años y tienen mayor separación entre sí para evitar que se perciban como una banda continua.
 
+La línea de tiempo amplió el ancho disponible de sus ocho bloques para que los cuadrados se ajusten mejor a los años, con separación horizontal reforzada en escritorio y valores adaptados para cuatro y dos columnas en pantallas pequeñas.
+
+La altura mínima de cada bloque también aumentó para que los años ampliados y sus descripciones permanezcan dentro de los límites visuales.
+
+Los cuadrados de la línea de tiempo tienen más separación entre sí, mientras que los pares extremos **2022–2023** y **2028–2029** mantienen una distancia menor para representar mejor el inicio y el cierre del periodo.
+
+La separación horizontal se reforzó nuevamente para que los espacios entre los cuadrados sean claramente visibles en escritorio, tabletas y móviles.
+
 Las tarjetas regionales de avance físico y ejecución presupuestal usan textos 2 px mayores en etiquetas, títulos, cobertura y notas. Los valores porcentuales principales solo aumentan 1 px para conservar su jerarquía visual.
 
 Los pop-ups de **Grupo** y **Categoría** en la selección municipal tienen botones y paneles de explicación más amplios, con mayor padding y una tipografía más legible.
+
+La aclaración metodológica de los cinco frentes temáticos que aparece en el detalle municipal usa ahora una tipografía mayor para facilitar su lectura.
+
+Las leyendas de las tortas, barras y subdesgloses de los gráficos de comparación presupuestal también tienen una tipografía mayor para facilitar la identificación de cada serie y categoría.
+
+La metadata superior del módulo de disponibilidad —11 municipios, ocho indicadores y fecha de corte— usa viñetas circulares vacías, sin colores semánticos.
 
 La navegación superior muestra únicamente las cuatro páginas como botones de igual ancho. Se retiró la marca visual “SC Sabana Centro Cómo Vamos” del extremo izquierdo para reducir ruido, conservar el foco en las rutas del aplicativo y mantener una distribución uniforme dentro del iframe. El componente sigue conservando el nombre accesible de la navegación y el estado `aria-current` de la pestaña activa.
 
