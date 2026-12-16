@@ -13,7 +13,6 @@ const inputPath =
   process.env.SEGUIMIENTO_XLSX ??
   path.join(root, 'data', 'PlanesdeDesarrolloSabanaCentro-Fase2.xlsx')
 const approvedSheet = 'Consolidado'
-const excludedExcelRow = 3160
 
 const frontsByNormalizedName: Record<string, StudyFront> = {
   'seguridad y convivencia ciudadana': 'Seguridad y Convivencia Ciudadana',
@@ -196,7 +195,6 @@ function build() {
   const errors = { na: 0, div0: 0, value: 0 }
   const sourceClassificationDifferences = { category: 0, group: 0 }
   let sourceRows = 0
-  let excludedRow3160 = 0
   let excludedOtherMunicipality = 0
   let excludedUnknownMunicipality = 0
   let cutoffDate: string | null = null
@@ -207,12 +205,7 @@ function build() {
     const municipalityNameForCount = sourceCell(sheet, row, column('Municipio')).formatted
     const municipalityIdForCount = municipalityIds[normalize(municipalityNameForCount)]
     const allFront = allFrontsByNormalizedName[normalize(sourceCell(sheet, row, column('Frente Temático')).formatted)]
-    if (
-      municipalityIdForCount &&
-      allowedMunicipalityNames.has(normalize(municipalityNameForCount)) &&
-      allFront &&
-      excelRow !== excludedExcelRow
-    ) {
+    if (municipalityIdForCount && allowedMunicipalityNames.has(normalize(municipalityNameForCount)) && allFront) {
       allFrontCounts[municipalityIdForCount] ??= {}
       allFrontCounts[municipalityIdForCount][allFront] = (allFrontCounts[municipalityIdForCount][allFront] ?? 0) + 1
     }
@@ -220,10 +213,6 @@ function build() {
     const front = frontsByNormalizedName[normalize(frontText)]
     if (!front) continue
     sourceRows += 1
-    if (excelRow === excludedExcelRow) {
-      excludedRow3160 += 1
-      continue
-    }
 
     const rowErrors = cellErrorCounts(sheet, row, range.e.c + 1)
     errors.na += rowErrors.na
@@ -238,7 +227,7 @@ function build() {
     const municipalityId = municipalityIds[normalize(municipalityName)]
     if (!municipalityId) {
       excludedUnknownMunicipality += 1
-      fail(`fila ${excelRow}: municipio no identificado “${municipalityName}”; solo se permite la exclusión confirmada de la fila 3160`)
+      fail(`fila ${excelRow}: municipio no identificado “${municipalityName}”`)
     }
     const municipality = municipalityById.get(municipalityId)
     if (!municipality) fail(`fila ${excelRow}: código DANE ${municipalityId} no existe en los datos del mapa actual`)
@@ -317,7 +306,6 @@ function build() {
   }
 
   if (sourceRows === 0) fail('no se encontraron metas en los tres frentes aprobados')
-  if (excludedRow3160 !== 1) fail(`se esperaba excluir exactamente la fila 3160 y se excluyeron ${excludedRow3160}`)
   const bundle: FollowupBundle = {
     version: 1,
     cutoffDate,
@@ -327,7 +315,6 @@ function build() {
       includedRows: records.length,
       excludedUnknownMunicipality,
       excludedOtherMunicipality,
-      excludedRow3160,
       sourceClassificationDifferences,
       formulaErrors: errors,
       allFrontCounts,
@@ -337,7 +324,7 @@ function build() {
 
   fs.writeFileSync(outputPath, `${JSON.stringify(bundle, null, 2)}\n`)
   console.log(
-    `Seguimiento generado: ${records.length} metas; fuente=${sheetName.trim()}; municipios permitidos=${allowedMunicipalityNames.size}; fila 3160 excluida; clasificaciones distintas al mapa: categoría ${sourceClassificationDifferences.category}, grupo ${sourceClassificationDifferences.group}; errores: #N/A ${errors.na}, #DIV/0! ${errors.div0}, #VALUE! ${errors.value}`,
+    `Seguimiento generado: ${records.length} metas; fuente=${sheetName.trim()}; municipios permitidos=${allowedMunicipalityNames.size}; fila 3160 incluida; clasificaciones distintas al mapa: categoría ${sourceClassificationDifferences.category}, grupo ${sourceClassificationDifferences.group}; errores: #N/A ${errors.na}, #DIV/0! ${errors.div0}, #VALUE! ${errors.value}`,
   )
 }
 

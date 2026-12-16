@@ -140,11 +140,10 @@ describe('detalle individual y valores ausentes', () => {
     expect(displayCell(cell(null, 'error', '#VALUE!'), String)).toBe('Sin dato')
   })
 
-  it('el bundle generado excluye la fila 3160 y conserva los tres frentes autorizados', () => {
+  it('el bundle generado incluye la fila 3160 y conserva los tres frentes autorizados', () => {
     const bundle = followupData as FollowupBundle
-    expect(bundle.quality.excludedRow3160).toBe(1)
     expect(bundle.quality.includedRows).toBe(bundle.records.length)
-    expect(bundle.records.some((item) => item.excelRow === 3160)).toBe(false)
+    expect(bundle.records.some((item) => item.excelRow === 3160)).toBe(true)
     expect(new Set(bundle.records.map((item) => item.municipalityName))).toEqual(
       new Set(['Nemocón', 'Tocancipá', 'Gachancipá', 'Cajicá', 'Tenjo', 'Sopó', 'Cota']),
     )
@@ -152,6 +151,16 @@ describe('detalle individual y valores ausentes', () => {
     expect(new Set(bundle.records.map((item) => item.front))).toEqual(
       new Set(['Seguridad y Convivencia Ciudadana', 'Políticas Sociales', 'Desarrollo Económico y Empleo']),
     )
+  })
+
+  it('conserva los avances acumulados diligenciados en la fuente', () => {
+    const bundle = followupData as FollowupBundle
+    const cumulativeValues = bundle.records
+      .map((item) => item.cumulativeProgress.value)
+      .filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
+    expect(cumulativeValues.length).toBe(1799)
+    expect(cumulativeValues).toContain(206907)
+    expect(bundle.records.filter((item) => item.cumulativeProgress.value === null).length).toBe(27)
   })
 
   it('promedia las columnas fuente de porcentaje y convierte DIV/0 en cero', () => {
@@ -162,10 +171,10 @@ describe('detalle individual y valores ausentes', () => {
     const averageValues = bundle.records
       .map((item) => item.materialAverageRateSource.value)
       .filter((value): value is number => value !== null)
-    expect(annualValues.length).toBe(1817)
+    expect(annualValues.length).toBe(1818)
     expect(annualValues.some((value) => value === 0)).toBe(true)
-    expect(annualValues.reduce((sum, value) => sum + value, 0) / annualValues.length).toBeCloseTo(105.10021, 4)
-    expect(averageValues.reduce((sum, value) => sum + value, 0) / averageValues.length).toBeCloseTo(91.37286, 4)
+    expect(annualValues.reduce((sum, value) => sum + value, 0) / annualValues.length).toBeCloseTo(105.08641, 4)
+    expect(averageValues.reduce((sum, value) => sum + value, 0) / averageValues.length).toBeCloseTo(91.43264, 4)
   })
 
   it('resume un municipio con metas, frentes y estados anuales', () => {

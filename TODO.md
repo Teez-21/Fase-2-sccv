@@ -56,7 +56,7 @@
 ### Fuente, modelo y calidad del seguimiento
 
 - [x] Crear una ingesta independiente del pipeline de disponibilidad que lea solo la hoja `Consolidado ` del Excel de seguimiento, normalice el espacio final del nombre, valide columnas/unidades y no modifique `data/disponibilidad.xlsx` ni los datos ya publicados del módulo secundario.
-- [x] Limitar la salida de la app a Seguridad y Convivencia Ciudadana, Políticas Sociales y Desarrollo Económico y Empleo; excluir Movilidad y Seguridad Vial, Servicios Públicos y Vivienda y la fila 3160 sin municipio/categoría. No inferir el municipio de filas sin identificación.
+- [x] Limitar la salida de la app a Seguridad y Convivencia Ciudadana, Políticas Sociales y Desarrollo Económico y Empleo; excluir Movilidad y Seguridad Vial y Servicios Públicos y Vivienda. La fila 3160 se incluye porque la fuente la identifica como una meta de Tocancipá.
 - [ ] Usar los valores presupuestales numéricos confirmados por el usuario. Mostrar `#DIV/0!` como `0`; no convertir `#N/A` ni `#VALUE!` a cero. Recibir y usar la versión corregida de esos errores antes de cerrar la integración con la fuente real.
 - [x] Mantener `Avance de la meta a la fecha` separado de los campos anuales; si falta el dato acumulado, mostrar “Sin dato” y no sumarlo a partir de los valores de 2024 y 2025.
 

@@ -50,7 +50,6 @@ export interface FollowupQuality {
   includedRows: number
   excludedUnknownMunicipality: number
   excludedOtherMunicipality: number
-  excludedRow3160: number
   sourceClassificationDifferences: {
     category: number
     group: number
