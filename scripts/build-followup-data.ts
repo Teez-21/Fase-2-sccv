@@ -159,6 +159,7 @@ function build() {
     'municipio',
     'no. meta',
     'frente tematico',
+    'subclasificacion politicas sociales',
     'meta de producto',
     'indicador',
     'unidad de medida revisada',
@@ -272,6 +273,7 @@ function build() {
     const indicator = sourceCell(sheet, row, column('Indicador')).formatted.trim()
     const unit = sourceCell(sheet, row, column('Unidad de Medida Revisada')).formatted.trim()
     const baseYear = sourceCell(sheet, row, column('No. Meta')).formatted.trim()
+    const socialSubclassification = sourceCell(sheet, row, column('Subclasificación Políticas sociales')).formatted.trim()
     const id = `${municipalityId}-${excelRow}`
 
     const record: FollowupRecord = {
@@ -281,6 +283,7 @@ function build() {
       municipalityName: municipality.nombre,
       metaNumber: baseYear && !/^n\/?a$/i.test(baseYear) ? baseYear : null,
       front,
+      socialSubclassification: socialSubclassification || null,
       strategicLine: strategicLine || null,
       responsibleSector: responsibleSector || null,
       product,

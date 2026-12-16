@@ -415,24 +415,190 @@ function MissingOutcomeBars({
   )
 }
 
-function BudgetByFrontChart({
-  records,
-  kind,
-  unavailable,
-}: {
-  records: FollowupRecord[]
-  kind: 'executed' | 'programmed'
-  unavailable: boolean
-}) {
+function pieSlicePath(cx: number, cy: number, radius: number, startAngle: number, endAngle: number): string {
+  const start = ((startAngle - 90) * Math.PI) / 180
+  const end = ((endAngle - 90) * Math.PI) / 180
+  const startPoint = [cx + radius * Math.cos(start), cy + radius * Math.sin(start)]
+  const endPoint = [cx + radius * Math.cos(end), cy + radius * Math.sin(end)]
+  const largeArc = endAngle - startAngle > 180 ? 1 : 0
+  return [
+    `M ${cx} ${cy}`,
+    `L ${startPoint[0]} ${startPoint[1]}`,
+    `A ${radius} ${radius} 0 ${largeArc} 1 ${endPoint[0]} ${endPoint[1]}`,
+    'Z',
+  ].join(' ')
+}
+
+const executedFrontColors = ['#69A4D3', '#FB8C09', '#78bcb8']
+const socialSubclassificationColors = ['#69A4D3', '#78bcb8', '#FB8C09', '#d7c58c']
+
+function socialSubclassificationLabel(value: string | null | undefined): string {
+  const normalized = (value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase()
+  if (normalized === 'salud') return 'Salud'
+  if (normalized === 'medio ambiente') return 'Medio ambiente'
+  if (normalized === 'cultura') return 'Cultura'
+  return 'Otros'
+}
+
+function BudgetExecutedPieChart({ records, unavailable }: { records: FollowupRecord[]; unavailable: boolean }) {
   const reveal = useScrollReveal<HTMLElement>()
-  const label = kind === 'executed' ? 'ejecutado' : 'programado'
-  const valueKey = kind === 'executed' ? 'budgetExecuted' : 'budgetProgrammed'
   if (unavailable) {
     return (
-      <section className={`followup-budget-chart followup-budget-chart--${kind} followup-budget-chart--unavailable`} aria-live="polite">
+      <section className="followup-budget-chart followup-budget-chart--executed followup-budget-chart--unavailable" aria-live="polite">
         <div className="followup-dashboard-heading">
           <span className="followup-eyebrow">Presupuesto por frente</span>
-          <h4>Presupuesto {label} por frente temático</h4>
+          <h4>Presupuesto ejecutado por frente temático</h4>
+        </div>
+        <p className="followup-budget-chart__unavailable-message">{budgetUnavailableChartMessage}</p>
+      </section>
+    )
+  }
+  const rows = STUDY_FRONTS.map((front) => ({
+    front,
+    total: (['2024', '2025'] as FollowupYear[]).reduce(
+      (sum, year) =>
+        sum +
+        records
+          .filter((record) => record.front === front)
+          .map((record) => record.years[year].budgetExecuted)
+          .filter(hasNumber)
+          .reduce((yearSum, cell) => yearSum + cell.value, 0),
+      0,
+    ),
+  }))
+  const total = rows.reduce((sum, row) => sum + row.total, 0)
+  let angle = 0
+  const slices = rows.map((row, index) => {
+    const sweep = total > 0 ? (row.total / total) * 360 : 0
+    const slice = { ...row, startAngle: angle, endAngle: angle + sweep, color: executedFrontColors[index] }
+    angle += sweep
+    return slice
+  })
+  const policySlice = slices.find((slice) => slice.front === 'Políticas Sociales')
+  const socialRows = ['Salud', 'Medio ambiente', 'Cultura', 'Otros'].map((label) => ({
+    label,
+    total: (['2024', '2025'] as FollowupYear[]).reduce(
+      (sum, year) =>
+        sum +
+        records
+          .filter(
+            (record) => record.front === 'Políticas Sociales' && socialSubclassificationLabel(record.socialSubclassification) === label,
+          )
+          .map((record) => record.years[year].budgetExecuted)
+          .filter(hasNumber)
+          .reduce((yearSum, cell) => yearSum + cell.value, 0),
+      0,
+    ),
+  }))
+  const socialTotal = socialRows.reduce((sum, row) => sum + row.total, 0)
+  let socialAngle = 0
+  const socialSlices = socialRows.map((row, index) => {
+    const sweep = socialTotal > 0 ? (row.total / socialTotal) * 360 : 0
+    const slice = { ...row, startAngle: socialAngle, endAngle: socialAngle + sweep, color: socialSubclassificationColors[index] }
+    socialAngle += sweep
+    return slice
+  })
+  return (
+    <section
+      className={`followup-budget-chart followup-budget-chart--executed followup-budget-pie${reveal.isVisible ? ' is-visible' : ''}`}
+      ref={reveal.ref}
+      aria-labelledby="followup-budget-chart-executed-title"
+    >
+      <div className="followup-dashboard-heading">
+        <span className="followup-eyebrow">Presupuesto por frente</span>
+        <h4 id="followup-budget-chart-executed-title">Presupuesto ejecutado por frente temático</h4>
+      </div>
+      <div className="followup-budget-pie__layout">
+        <div className="followup-budget-pie__chart">
+          <svg viewBox="0 0 220 220" role="img" aria-label="Distribución del presupuesto ejecutado por frente temático en 2024 y 2025">
+            <title>Distribución del presupuesto ejecutado por frente temático en 2024 y 2025</title>
+            {slices.map((slice) => (
+              <path
+                key={slice.front}
+                className="followup-budget-pie__slice"
+                d={pieSlicePath(110, 110, 88, slice.startAngle, slice.endAngle)}
+                fill={slice.color}
+                tabIndex={0}
+                role="img"
+                aria-label={`${slice.front}: ${currencyFormat.format(slice.total)}`}
+              >
+                <title>{`${slice.front}: ${currencyFormat.format(slice.total)}`}</title>
+              </path>
+            ))}
+            <circle cx="110" cy="110" r="42" fill="#fbfcfa" />
+            <text x="110" y="106" textAnchor="middle" className="followup-budget-pie__total-label">
+              Total ejecutado
+            </text>
+            <text x="110" y="123" textAnchor="middle" className="followup-budget-pie__total-value">
+              {currencyFormat.format(total)}
+            </text>
+          </svg>
+          <p className="followup-dashboard-caption">Acumulado de presupuesto ejecutado en 2024 y 2025.</p>
+        </div>
+        <div className="followup-budget-pie__detail" aria-live="polite">
+          <div className="followup-dashboard-heading">
+            <span className="followup-eyebrow">Desglose conectado</span>
+            <h5>Políticas Sociales</h5>
+          </div>
+          <div className="followup-budget-pie__placeholder">
+            <span className="followup-budget-pie__connector" aria-hidden="true" />
+            <svg viewBox="0 0 150 150" role="img" aria-label="Desglose del presupuesto ejecutado de Políticas Sociales">
+              <title>Desglose del presupuesto ejecutado de Políticas Sociales</title>
+              {socialSlices.map((slice) => (
+                <path
+                  key={slice.label}
+                  className="followup-budget-pie__slice"
+                  d={pieSlicePath(75, 75, 58, slice.startAngle, slice.endAngle)}
+                  fill={slice.color}
+                  tabIndex={0}
+                  role="img"
+                  aria-label={`${slice.label}: ${currencyFormat.format(slice.total)}`}
+                >
+                  <title>{`${slice.label}: ${currencyFormat.format(slice.total)}`}</title>
+                </path>
+              ))}
+              <circle cx="75" cy="75" r="25" fill="#fffefa" />
+            </svg>
+          </div>
+          <div className="followup-budget-pie__sublegend" aria-label="Desglose de Políticas Sociales">
+            {socialSlices.map((slice) => (
+              <span key={slice.label}>
+                <i style={{ background: slice.color }} aria-hidden="true" />
+                {slice.label}: {currencyFormat.format(slice.total)}
+              </span>
+            ))}
+          </div>
+          {policySlice ? <strong>{currencyFormat.format(policySlice.total)} ejecutado</strong> : null}
+        </div>
+      </div>
+      <div className="followup-budget-chart__legend" aria-label="Categorías del presupuesto ejecutado">
+        {slices.map((slice) => (
+          <span key={slice.front}>
+            <i
+              className="followup-budget-chart__legend-swatch followup-budget-chart__legend-swatch--pie"
+              style={{ background: slice.color }}
+              aria-hidden="true"
+            />
+            {slice.front}
+          </span>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function BudgetByFrontChart({ records, unavailable }: { records: FollowupRecord[]; unavailable: boolean }) {
+  const reveal = useScrollReveal<HTMLElement>()
+  if (unavailable) {
+    return (
+      <section className="followup-budget-chart followup-budget-chart--programmed followup-budget-chart--unavailable" aria-live="polite">
+        <div className="followup-dashboard-heading">
+          <span className="followup-eyebrow">Presupuesto por frente</span>
+          <h4>Presupuesto programado por frente temático</h4>
         </div>
         <p className="followup-budget-chart__unavailable-message">{budgetUnavailableChartMessage}</p>
       </section>
@@ -441,7 +607,7 @@ function BudgetByFrontChart({
   const values = (['2024', '2025'] as FollowupYear[]).map((year) => {
     const rows = STUDY_FRONTS.map((front) => {
       const frontRecords = records.filter((record) => record.front === front)
-      const cells = frontRecords.map((record) => record.years[year][valueKey]).filter(hasNumber)
+      const cells = frontRecords.map((record) => record.years[year].budgetProgrammed).filter(hasNumber)
       const total = cells.reduce((sum, cell) => sum + cell.value, 0)
       return { front, total, count: frontRecords.length, average: frontRecords.length ? total / frontRecords.length : null }
     })
@@ -451,13 +617,13 @@ function BudgetByFrontChart({
   const averageMaximum = Math.max(...values.flatMap((year) => year.rows.map((row) => row.average ?? 0)), 1)
   return (
     <section
-      className={`followup-budget-chart followup-budget-chart--${kind}${reveal.isVisible ? ' is-visible' : ''}`}
+      className={`followup-budget-chart followup-budget-chart--programmed${reveal.isVisible ? ' is-visible' : ''}`}
       ref={reveal.ref}
-      aria-labelledby={`followup-budget-chart-${kind}-title`}
+      aria-labelledby="followup-budget-chart-programmed-title"
     >
       <div className="followup-dashboard-heading">
         <span className="followup-eyebrow">Presupuesto por frente</span>
-        <h4 id={`followup-budget-chart-${kind}-title`}>Presupuesto {label} por frente temático</h4>
+        <h4 id="followup-budget-chart-programmed-title">Presupuesto programado por frente temático</h4>
       </div>
       <div className="followup-budget-chart__years">
         {values.map(({ year, rows, maximum }) => (
@@ -477,15 +643,9 @@ function BudgetByFrontChart({
                 </div>
               ))}
               <svg className="followup-budget-chart__average-line" viewBox="0 0 300 140" preserveAspectRatio="none" role="img">
-                <title>{`Promedio de presupuesto ${label} por meta en ${year}`}</title>
+                <title>{`Promedio de presupuesto programado por meta en ${year}`}</title>
                 <polyline
-                  points={rows
-                    .map((row, index) => {
-                      const x = 50 + index * 100
-                      const y = 135 - ((row.average ?? 0) / averageMaximum) * 120
-                      return `${x},${y}`
-                    })
-                    .join(' ')}
+                  points={rows.map((row, index) => `${50 + index * 100},${135 - ((row.average ?? 0) / averageMaximum) * 120}`).join(' ')}
                 />
                 {rows.map((row, index) => {
                   const x = 50 + index * 100
@@ -541,13 +701,12 @@ function BudgetByFrontChart({
         <span>Eje de línea: promedio de inversión por meta</span>
       </div>
       <p className="followup-dashboard-caption">
-        La línea amarilla muestra el promedio de presupuesto {label} por meta en cada frente; sus puntos permiten comparar dónde se gasta
-        más y menos en promedio.
+        La línea amarilla muestra el promedio de presupuesto programado por meta en cada frente; sus puntos permiten comparar dónde se
+        programa más y menos en promedio.
       </p>
     </section>
   )
 }
-
 function GeneralData({ records, allFrontCounts }: { records: FollowupRecord[]; allFrontCounts: Record<string, number> }) {
   return (
     <section className="followup-meta-chart followup-general-data" aria-labelledby="followup-general-data-title">
@@ -600,8 +759,8 @@ function ProgressData({ records, allFrontCounts }: { records: FollowupRecord[]; 
         <NotProgrammedBars total={threeFrontTotal} counts={summary.notProgrammed} />
         <MissingOutcomeBars total={threeFrontTotal} summary={summary} budgetUnavailable={budgetUnavailable} />
         <GoalGauge total={total} threeFrontTotal={threeFrontTotal} />
-        <BudgetByFrontChart records={records} kind="executed" unavailable={budgetUnavailable} />
-        <BudgetByFrontChart records={records} kind="programmed" unavailable={budgetUnavailable} />
+        <BudgetExecutedPieChart records={records} unavailable={budgetUnavailable} />
+        <BudgetByFrontChart records={records} unavailable={budgetUnavailable} />
       </div>
       <div className="followup-general-data__supporting-metrics">
         <div className="followup-general-data__average">
