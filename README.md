@@ -62,6 +62,10 @@ La landing conserva la identidad visual de la aplicación: tipografía Lato, pal
 
 La tarjeta informativa del hero se integra visualmente con el fondo, sin superficie ni sombra independiente. La silueta regional ocupa más espacio y los valores **2024–2027** y **11** comparten el mismo tamaño destacado; sus textos explicativos también aumentaron. Los resaltados de **¡No!** y **TUYA** usan una forma irregular, inclinada y con variaciones de tinta para parecer trazos de marcador manual.
 
+La silueta del mapa se amplió nuevamente hasta ocupar más espacio dentro de la columna del hero, y las leyendas **Periodo de seguimiento** y **municipios de Sabana Centro** tienen ahora mayor tamaño para reforzar la lectura de la tarjeta.
+
+La sección de aprobación del PDM y la cadena pedagógica de cinco pasos usan una tipografía 2 px mayor en sus etiquetas, títulos y descripciones para mejorar la lectura.
+
 La navegación superior muestra únicamente las cuatro páginas como botones de igual ancho. Se retiró la marca visual “SC Sabana Centro Cómo Vamos” del extremo izquierdo para reducir ruido, conservar el foco en las rutas del aplicativo y mantener una distribución uniforme dentro del iframe. El componente sigue conservando el nombre accesible de la navegación y el estado `aria-current` de la pestaña activa.
 
 La selección de un municipio en el mapa documental usa ahora `#002F35`, el mismo color de fondo del título «Mapa coroplético de la disponibilidad de la información», para reforzar la relación visual entre el encabezado y el territorio seleccionado sin modificar la escala cromática de disponibilidad.
