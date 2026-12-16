@@ -1,6 +1,19 @@
+import { geoMercator, geoPath } from 'd3-geo'
+import type { FeatureCollection, Geometry } from 'geojson'
+import geometry from '../../geo/municipios-sabana-centro.json'
 import type { DataBundle } from '../../lib/types'
 
 type Municipality = DataBundle['municipios'][number]
+
+const sabanaGeometry = geometry as FeatureCollection<Geometry>
+const sabanaProjection = geoMercator().fitExtent(
+  [
+    [18, 10],
+    [222, 140],
+  ],
+  sabanaGeometry,
+)
+const sabanaPath = geoPath(sabanaProjection)
 
 const steps = [
   {
@@ -56,13 +69,19 @@ export function FollowupLanding({ municipalities, onExplore }: { municipalities:
             </button>
           </div>
           <div className="followup-landing__hero-panel" aria-label="Resumen del periodo de seguimiento">
-            <div>
+            <div className="followup-landing__hero-panel-top">
               <span>Periodo de seguimiento</span>
               <strong>2024–2027</strong>
-              <span>Planes de Desarrollo Municipal</span>
             </div>
-            <div className="followup-landing__hero-rule" aria-hidden="true" />
-            <div className="followup-landing__hero-stat">
+            <svg
+              className="followup-landing__hero-map"
+              viewBox="0 0 240 150"
+              role="img"
+              aria-label="Silueta de los municipios de Sabana Centro"
+            >
+              <path d={sabanaPath(sabanaGeometry) ?? ''} />
+            </svg>
+            <div className="followup-landing__hero-panel-bottom">
               <strong>11</strong>
               <span>municipios de Sabana Centro</span>
             </div>
