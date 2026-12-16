@@ -66,6 +66,12 @@ La silueta del mapa se amplió nuevamente hasta ocupar más espacio dentro de la
 
 La sección de aprobación del PDM y la cadena pedagógica de cinco pasos usan una tipografía 2 px mayor en sus etiquetas, títulos y descripciones para mejorar la lectura.
 
+Los bloques de la línea de tiempo mantienen una proporción cuadrada acorde con el tamaño ampliado de los años y tienen mayor separación entre sí para evitar que se perciban como una banda continua.
+
+Las tarjetas regionales de avance físico y ejecución presupuestal usan textos 2 px mayores en etiquetas, títulos, cobertura y notas. Los valores porcentuales principales solo aumentan 1 px para conservar su jerarquía visual.
+
+Los pop-ups de **Grupo** y **Categoría** en la selección municipal tienen botones y paneles de explicación más amplios, con mayor padding y una tipografía más legible.
+
 La navegación superior muestra únicamente las cuatro páginas como botones de igual ancho. Se retiró la marca visual “SC Sabana Centro Cómo Vamos” del extremo izquierdo para reducir ruido, conservar el foco en las rutas del aplicativo y mantener una distribución uniforme dentro del iframe. El componente sigue conservando el nombre accesible de la navegación y el estado `aria-current` de la pestaña activa.
 
 La selección de un municipio en el mapa documental usa ahora `#002F35`, el mismo color de fondo del título «Mapa coroplético de la disponibilidad de la información», para reforzar la relación visual entre el encabezado y el territorio seleccionado sin modificar la escala cromática de disponibilidad.
@@ -302,6 +308,8 @@ Se añadió al final del dashboard municipal el botón inferior derecho **“Ir 
 En la pestaña **Avance**, el selector tipo mapa de la exploración municipal se reemplazó por una página dinámica con tarjetas anchas para los 11 municipios. Cada tarjeta muestra el nombre, categoría y grupo; al pasar el cursor, recibir foco o quedar seleccionada, se rellena con una microanimación horizontal usando el color teal de la página. Las tarjetas conservan `aria-pressed`, navegación por teclado, foco visible y adaptación responsive a tres, dos y una columna.
 
 Este cambio solo afecta el selector municipal del seguimiento en `FollowupDashboard.tsx` y añade `MunicipalitySelectionGrid.tsx` y sus estilos en `followup.css`. El mapa de disponibilidad documental y sus componentes no fueron tocados. La validación posterior pasó con `pnpm test` (20 pruebas), `pnpm lint`, `pnpm format:check`, `pnpm build` y `git diff --check`. No se hizo commit ni push.
+
+La revisión del repositorio confirma que el selector actual de **Avance** usa `MunicipalitySelectionGrid` en `FollowupDashboard.tsx`; no se renderiza un mapa para elegir municipios. Se conserva `NeutralMunicipalityMap.tsx` como rastro técnico del selector anterior, pero no tiene referencias activas desde el dashboard. El historial identifica el reemplazo en el commit `3a605e4` (**Mejorar gráficos presupuestales y navegación**). El mapa de disponibilidad documental es un componente distinto y continúa funcionando como mapa.
 
 ### Actualización del selector municipal por tarjetas — 16 de diciembre de 2026
 
